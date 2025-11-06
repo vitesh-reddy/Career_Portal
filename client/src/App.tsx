@@ -5,8 +5,8 @@ import { Toaster } from 'react-hot-toast';
 import { AuthProvider, useAuth } from '@contexts/AuthContext';
 import { JobProvider } from '@contexts/JobContext';
 import LoginPage from '@pages/auth/LoginPage';
-import AdminDashboard from '@pages/admin/AdminDashboard';
-import UserJobPortal from '@pages/user/UserJobPortal';
+import AdminDashboard from '@pages/admin/dashboard/Dashboard';
+import UserDashboard from '@pages/user/dashboard/UserDashboard';
 import '@styles/globals.css';
 
 const ProtectedRoute: React.FC<{ children: React.ReactNode; adminOnly?: boolean }> = ({
@@ -37,8 +37,8 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode; adminOnly?: boolean 
 };
 
 // Import new pages
-import CreateEditJobPage from '@pages/admin/CreateEditJobPage';
-import ViewApplicantsPage from '@pages/admin/ViewApplicantsPage';
+import CreateEditJobPage from '@pages/admin/jobs/CreateEditJobPage';
+import ViewApplicantsPage from '@pages/admin/jobs/applicants/ViewApplicantsPage';
 import ApplyJobPage from '@pages/user/ApplyJobPage';
 
 const App: React.FC = () => {
@@ -97,7 +97,7 @@ const App: React.FC = () => {
               path="/jobs"
               element={
                 <ProtectedRoute>
-                  <UserJobPortal />
+                  <UserDashboard />
                 </ProtectedRoute>
               }
             />

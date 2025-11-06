@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@contexts/AuthContext';
 import { useJob } from '@contexts/JobContext';
 import { Button } from '@components/ui/button';
-import JobListings from '@components/user/JobListings';
+import JobListings from './jobs/JobListings';
 
 const UserJobPortal: React.FC = () => {
   const navigate = useNavigate();
