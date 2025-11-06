@@ -1,5 +1,6 @@
-import Job from '../models/Job.js';
-import Application from '../models/Application.js';
+import Job from '../models/Job.pg.js';
+import Application from '../models/Application.pg.js';
+import pool from '../config/postgres.js';
 
 export const createJob = async (data) => {
   const job = await Job.create(data);
@@ -15,16 +16,14 @@ export const toggleJobStatus = async (id) => {
   const job = await Job.findById(id);
   if (!job) throw new Error('Job not found');
   
-  job.status = job.status === 'active' ? 'inactive' : 'active';
-  const updated = await job.save();
+  const newStatus = job.status === 'active' ? 'inactive' : 'active';
+  const updated = await Job.findByIdAndUpdate(id, { status: newStatus }, { new: true });
   return updated;
 };
 
 export const deleteJob = async (id) => {
+  // Applications will be deleted automatically via CASCADE
   const job = await Job.findByIdAndDelete(id);
-  if (job) {
-    await Application.deleteMany({ jobId: id });
-  }
   return job;
 };
 
@@ -43,11 +42,8 @@ export const getAllJobs = async (skip = 0, limit = 10) => {
     }
 
     const [jobs, totalCount] = await Promise.all([
-      Job.find()
-        .sort({ createdAt: -1, _id: 1 })
-        .skip(skip)
-        .limit(limit),
-      Job.countDocuments()
+      Job.find({}, { sort: '-createdAt', skip, limit }),
+      Job.countDocuments({})
     ]);
 
     return {
@@ -73,47 +69,36 @@ export const getApplicantsCountByJobId = async (jobId) => {
 export const getActiveJobs = async (skip = 0, limit = 10, search = '') => {
   try {
     const filter = { status: 'active' };
-    const trimmedSearch = search.trim().toLowerCase();
-
-    // Fetch all active jobs (with all fields)
-    const allJobs = await Job.find(filter)
-      .sort({ createdAt: -1, _id: -1 });
-
-    let resultJobs;
-    let totalCount = allJobs.length;
+    const trimmedSearch = search.trim();
 
     if (!trimmedSearch) {
-      resultJobs = allJobs.slice(skip, skip + limit);
-    } else {
-      // Score jobs based on matching fields
-      const scored = allJobs.map(job => {
-        let score = 0;
-        const keywords = trimmedSearch.split(/\s+/);
+      // No search, just fetch paginated active jobs
+      const [jobs, totalCount] = await Promise.all([
+        Job.find(filter, { sort: '-createdAt', skip, limit }),
+        Job.countDocuments(filter)
+      ]);
 
-        keywords.forEach(kw => {
-          if (job.companyName?.toLowerCase().includes(kw)) score += 4;
-          if (job.title?.toLowerCase().includes(kw)) score += 3;
-          if (job.location?.toLowerCase().includes(kw)) score += 2;
-          if (job.type?.toLowerCase().includes(kw)) score += 2;
-          if (job.workMode?.toLowerCase().includes(kw)) score += 1;
-          if (job.skills?.some(skill => skill.toLowerCase().includes(kw))) score += 1;
-        });
-
-        return { job, score };
-      });
-
-      // Filter and sort by score
-      const filtered = scored
-        .filter(item => item.score > 0)
-        .sort((a, b) => b.score - a.score || b.job.createdAt - a.job.createdAt);
-
-      totalCount = filtered.length;
-      resultJobs = filtered.slice(skip, skip + limit).map(item => item.job);
+      return {
+        data: jobs,
+        metadata: {
+          totalCount,
+          lastUpdated: new Date().toISOString(),
+          page: Math.floor(skip / limit) + 1,
+          pageSize: limit,
+          totalPages: Math.ceil(totalCount / limit)
+        }
+      };
     }
 
-    // Return with metadata (same format as getAllJobs)
+    // With search - use PostgreSQL full-text search
+    const searchFilter = { ...filter, search: trimmedSearch };
+    const [jobs, totalCount] = await Promise.all([
+      Job.find(searchFilter, { sort: '-createdAt', skip, limit }),
+      Job.countDocuments(searchFilter)
+    ]);
+
     return {
-      data: resultJobs,
+      data: jobs,
       metadata: {
         totalCount,
         lastUpdated: new Date().toISOString(),

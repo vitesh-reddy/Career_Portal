@@ -1,6 +1,6 @@
 import { z } from "zod";
 import jwt from "jsonwebtoken";
-import Admin from "../models/Admin.js";
+import Admin from "../models/Admin.pg.js";
 
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key';
 
@@ -13,11 +13,18 @@ export const protectAdmin = async (req, res, next) => {
     }
 
     const decoded = jwt.verify(token, JWT_SECRET);
-    req.user = await Admin.findById(decoded.id).select("-password");
+    const admin = await Admin.findById(decoded.id);
     
-    if (!req.user) {
+    if (!admin) {
       return res.status(401).json({ message: "Admin not found" });
     }
+    
+    // Set user without password
+    req.user = {
+      id: admin.id,
+      name: admin.name,
+      email: admin.email
+    };
     
     next();
   } catch (err) {

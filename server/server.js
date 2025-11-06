@@ -1,32 +1,30 @@
 import dotenv from "dotenv";
 import express from "express";
-import connectDB from "./config/db.js";
 import morgan from "morgan";
 import cors from "cors";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import xss from "xss";
 import cookieParser from "cookie-parser";
+import pool from "./config/postgres.js";
+
+dotenv.config();
+pool.query("SELECT NOW()", (err, res) => {
+  if (err) {
+    console.error("❌ PostgreSQL connection failed:", err);
+    process.exit(1);
+  }
+  console.log("✅ PostgreSQL connected at:", res.rows[0].now);
+});
 
 // Route Imports
 import adminRoutes from "./routes/adminRoutes.js";
 import jobRoutes from "./routes/jobRoutes.js";
 import applicationRoutes from "./routes/applicationRoutes.js";
 
-dotenv.config();
-
 const app = express();
 const PORT = process.env.PORT || 3000;
 const CLIENT_URL = process.env.CLIENT_URL || "http://localhost:5175";
-const MONGODB_URI = process.env.MONGODB_URI;
-
-if (!MONGODB_URI) {
-  console.error("❌ MONGODB_URI is not defined in environment variables");
-  process.exit(1);
-}
-
-// Connect to MongoDB
-connectDB(MONGODB_URI);
 
 // Body parser
 app.use(express.json({ limit: '1mb' }));

@@ -1,4 +1,4 @@
-import Admin from "../models/Admin.js";
+import Admin from "../models/Admin.pg.js";
 import jwt from "jsonwebtoken";
 import dotenv from "dotenv";
 dotenv.config();
@@ -40,7 +40,7 @@ export const loginAdmin = async (req, res) => {
     }
 
     // Find admin
-    const admin = await Admin.findOne({ email });
+    const admin = await Admin.findByEmail(email);
     if (!admin) {
       return res.status(401).json({
         success: false,
@@ -50,7 +50,7 @@ export const loginAdmin = async (req, res) => {
     }
 
     // Check password
-    const isPasswordValid = await admin.matchPassword(password);
+    const isPasswordValid = await Admin.matchPassword(password, admin.password);
     if (!isPasswordValid) {
       return res.status(401).json({
         success: false,
@@ -60,7 +60,7 @@ export const loginAdmin = async (req, res) => {
     }
 
     // Generate token
-    generateToken(res, admin._id);
+    generateToken(res, admin.id);
 
     // Success response
     return res.status(200).json({
@@ -68,7 +68,7 @@ export const loginAdmin = async (req, res) => {
       message: "Login successful",
       data: {
         admin: {
-          id: admin._id,
+          id: admin.id,
           name: admin.name,
           email: admin.email
         }
@@ -104,7 +104,7 @@ export const logoutAdmin = (req, res) => {
 
 export const getAdminProfile = async (req, res) => {
   try {
-    const admin = await Admin.findById(req.user.id).select("name email");
+    const admin = await Admin.findById(req.user.id);
     
     if (!admin) {
       return res.status(404).json({
@@ -118,7 +118,7 @@ export const getAdminProfile = async (req, res) => {
       success: true,
       message: "Admin profile retrieved successfully",
       data: {
-        id: admin._id,
+        id: admin.id,
         name: admin.name,
         email: admin.email
       }
@@ -147,7 +147,7 @@ export const createDefaultAdmin = async (req, res) => {
     }
 
     // Check if admin exists
-    const existing = await Admin.findOne({ email });
+    const existing = await Admin.findByEmail(email);
     if (existing) {
       return res.status(400).json({
         success: false,
@@ -157,20 +157,18 @@ export const createDefaultAdmin = async (req, res) => {
     }
 
     // Create new admin
-    const admin = new Admin({
+    const admin = await Admin.create({
       name: name || 'Admin',
       email,
       password,
     });
-
-    await admin.save();
 
     return res.status(201).json({
       success: true,
       message: "Admin created successfully",
       data: {
         admin: {
-          id: admin._id,
+          id: admin.id,
           email: admin.email,
           name: admin.name
         }

@@ -7,9 +7,16 @@
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js",
+    "init-db": "node initDb.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "keywords": ["career", "jobs", "api", "express", "mongodb"],
+  "keywords": [
+    "career",
+    "jobs",
+    "api",
+    "express",
+    "mongodb"
+  ],
   "author": "KL Vitesh Reddy",
   "license": "ISC",
   "dependencies": {
@@ -23,6 +30,7 @@
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.15.1",
     "morgan": "^1.10.0",
+    "pg": "^8.16.3",
     "xss": "^1.0.15",
     "zod": "^3.25.67"
   },
