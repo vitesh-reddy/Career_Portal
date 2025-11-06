@@ -5,7 +5,6 @@ import { Button } from '@components/ui/button';
 import { Input } from '@components/ui/input';
 import { Label } from '@components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@components/ui/card';
-import { Briefcase, User } from 'lucide-react';
 
 const LoginPage: React.FC = () => {
   const navigate = useNavigate();
@@ -34,11 +33,16 @@ const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/10 to-secondary/10 p-4">
-      <Card className="w-full max-w-md">
-        <CardHeader className="space-y-1 text-center">
-          <CardTitle className="text-2xl font-bold">Career Portal</CardTitle>
-          <CardDescription>
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-50 p-4">
+      <Card className="w-full max-w-md shadow-lg">
+        <CardHeader className="space-y-3 text-center">
+          <div className="flex justify-center">
+            <div className="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center shadow-md">
+              <i className="fas fa-briefcase text-white text-2xl"></i>
+            </div>
+          </div>
+          <CardTitle className="text-3xl font-bold text-gray-900">Career Portal</CardTitle>
+          <CardDescription className="text-base">
             {isAdmin
               ? 'Admin login to manage job postings and applications'
               : 'Browse and apply for job opportunities'}
@@ -51,18 +55,18 @@ const LoginPage: React.FC = () => {
               type="button"
               variant={!isAdmin ? 'default' : 'outline'}
               onClick={() => setIsAdmin(false)}
-              className="flex items-center gap-2"
+              className="flex items-center gap-2 shadow-sm hover:shadow-md transition-shadow"
             >
-              <User className="w-4 h-4" />
+              <i className="fas fa-user"></i>
               Job Seeker
             </Button>
             <Button
               type="button"
               variant={isAdmin ? 'default' : 'outline'}
               onClick={() => setIsAdmin(true)}
-              className="flex items-center gap-2"
+              className="flex items-center gap-2 shadow-sm hover:shadow-md transition-shadow"
             >
-              <Briefcase className="w-4 h-4" />
+              <i className="fas fa-user-shield"></i>
               Admin
             </Button>
           </div>
@@ -71,7 +75,10 @@ const LoginPage: React.FC = () => {
             /* Admin Login Form */
             <form onSubmit={handleAdminLogin} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="email" className="flex items-center gap-2">
+                  <i className="fas fa-envelope text-gray-600"></i>
+                  Email
+                </Label>
                 <Input
                   id="email"
                   type="email"
@@ -82,7 +89,10 @@ const LoginPage: React.FC = () => {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
+                <Label htmlFor="password" className="flex items-center gap-2">
+                  <i className="fas fa-lock text-gray-600"></i>
+                  Password
+                </Label>
                 <Input
                   id="password"
                   type="password"
@@ -92,17 +102,31 @@ const LoginPage: React.FC = () => {
                   required
                 />
               </div>
-              <Button type="submit" className="w-full" disabled={loading}>
-                {loading ? 'Logging in...' : 'Login as Admin'}
+              <Button type="submit" className="w-full shadow-md hover:shadow-lg transition-shadow flex items-center justify-center gap-2" disabled={loading}>
+                {loading ? (
+                  <>
+                    <i className="fas fa-spinner fa-spin"></i>
+                    Logging in...
+                  </>
+                ) : (
+                  <>
+                    <i className="fas fa-sign-in-alt"></i>
+                    Login as Admin
+                  </>
+                )}
               </Button>
             </form>
           ) : (
             /* Guest/User Access */
             <div className="space-y-4">
-              <p className="text-sm text-muted-foreground text-center">
-                No registration required! Start browsing and applying for jobs right away.
-              </p>
-              <Button type="button" onClick={handleGuestLogin} className="w-full">
+              <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                <p className="text-sm text-blue-800 text-center flex items-center justify-center gap-2">
+                  <i className="fas fa-info-circle"></i>
+                  No registration required! Start browsing and applying for jobs right away.
+                </p>
+              </div>
+              <Button type="button" onClick={handleGuestLogin} className="w-full shadow-md hover:shadow-lg transition-shadow flex items-center justify-center gap-2">
+                <i className="fas fa-arrow-right"></i>
                 Continue as Job Seeker
               </Button>
             </div>

@@ -36,7 +36,12 @@ export const getApplicationById = async (id) => {
 };
 
 export const updateApplicationStatus = async (id, status) => {
-  return await Application.findByIdAndUpdate(id, { status }, { new: true });
+  const updated = await Application.findByIdAndUpdate(
+    id, 
+    { status }, 
+    { new: true, runValidators: true }
+  ).select('fullname email phone cgpa profileUrl redirectUrl appliedDate status jobId');
+  return updated;
 };
 
 export const createApplication = async (data) => {

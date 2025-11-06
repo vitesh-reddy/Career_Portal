@@ -64,6 +64,13 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ job, onClose }) => {
       return;
     }
 
+    // Check CGPA eligibility
+    const userCgpa = parseFloat(formData.cgpa);
+    if (job.eligibility?.cgpa && userCgpa < job.eligibility.cgpa) {
+      toast.error(`Sorry, minimum CGPA required is ${job.eligibility.cgpa}. Your CGPA: ${userCgpa}`);
+      return;
+    }
+
     // Save form data for future use
     const dataToSave = {
       fullname: formData.fullname,
@@ -74,6 +81,17 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ job, onClose }) => {
     };
     localStorage.setItem('applicationData', JSON.stringify(dataToSave));
 
+    // If job has external registration link, redirect first then ask for confirmation
+    if (job.registrationLink) {
+      window.open(job.registrationLink, '_blank');
+      setShowConfirmDialog(true);
+    } else {
+      // No external link, submit directly
+      await submitApplication();
+    }
+  };
+
+  const submitApplication = async () => {
     const applicationData = {
       ...formData,
       cgpa: parseFloat(formData.cgpa),
@@ -86,13 +104,7 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ job, onClose }) => {
     try {
       await applyForJob(applicationData);
       toast.success('Application submitted successfully!');
-      
-      // If job has external registration link, show confirmation dialog
-      if (job.registrationLink) {
-        setShowConfirmDialog(true);
-      } else {
-        onClose();
-      }
+      onClose();
     } catch (error) {
       console.error('Failed to submit application:', error);
     } finally {
@@ -100,10 +112,11 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ job, onClose }) => {
     }
   };
 
-  const handleRedirect = () => {
-    if (job.registrationLink) {
-      window.open(job.registrationLink, '_blank');
-    }
+  const handleConfirmApplied = async () => {
+    await submitApplication();
+  };
+
+  const handleCancelConfirm = () => {
     setShowConfirmDialog(false);
     onClose();
   };
@@ -155,35 +168,50 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ job, onClose }) => {
             <div className="space-y-6">
               <div className="text-center py-8">
                 <div className="mb-4">
-                  <div className="mx-auto w-16 h-16 bg-green-100 rounded-full flex items-center justify-center">
-                    <ExternalLink className="w-8 h-8 text-green-600" />
+                  <div className="mx-auto w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center">
+                    <ExternalLink className="w-8 h-8 text-blue-600" />
                   </div>
                 </div>
-                <h3 className="text-xl font-semibold mb-2">Application Saved!</h3>
+                <h3 className="text-xl font-semibold mb-2">Did you complete your application?</h3>
                 <p className="text-muted-foreground mb-6">
-                  Your application has been recorded. Now complete your application on the company's
-                  website.
+                  The company's application page should have opened in a new tab. Please confirm
+                  after you've completed your application on their website.
                 </p>
-                <div className="bg-muted/30 p-4 rounded-lg mb-6">
-                  <p className="text-sm font-medium mb-2">External Application Link:</p>
-                  <p className="text-xs text-muted-foreground break-all">
+                <div className="bg-blue-50 border border-blue-200 p-4 rounded-lg mb-6">
+                  <p className="text-sm font-medium mb-2">Company Application Link:</p>
+                  <p className="text-xs text-muted-foreground break-all mb-3">
                     {job.registrationLink}
+                  </p>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => window.open(job.registrationLink, '_blank')}
+                    className="flex items-center gap-2 mx-auto"
+                  >
+                    <ExternalLink className="w-3 h-3" />
+                    Open Link Again
+                  </Button>
+                </div>
+                <div className="bg-amber-50 border border-amber-200 p-3 rounded-lg mb-6">
+                  <p className="text-xs text-amber-800">
+                    ⚠️ <strong>Important:</strong> Click "Yes, I Applied" only after you've
+                    successfully submitted your application on the company's website.
                   </p>
                 </div>
                 <div className="flex gap-3 justify-center">
-                  <Button variant="outline" onClick={() => {
-                    setShowConfirmDialog(false);
-                    onClose();
-                  }}>
-                    I'll Apply Later
+                  <Button variant="outline" onClick={handleCancelConfirm} disabled={isSubmitting}>
+                    No, I'll Apply Later
                   </Button>
-                  <Button onClick={handleRedirect} className="flex items-center gap-2">
-                    <ExternalLink className="w-4 h-4" />
-                    Go to Company Portal
+                  <Button
+                    onClick={handleConfirmApplied}
+                    disabled={isSubmitting}
+                    className="flex items-center gap-2"
+                  >
+                    {isSubmitting ? 'Submitting...' : 'Yes, I Applied'}
                   </Button>
                 </div>
                 <p className="text-xs text-muted-foreground mt-4">
-                  This will open in a new tab
+                  Your application will be recorded in our portal after confirmation
                 </p>
               </div>
             </div>
@@ -266,10 +294,28 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ job, onClose }) => {
                 )}
               </div>
 
+              {/* Eligibility Check Warning */}
+              {job.eligibility?.cgpa && formData.cgpa && parseFloat(formData.cgpa) < job.eligibility.cgpa && (
+                <div className="bg-red-50 border border-red-200 p-3 rounded-lg">
+                  <p className="text-xs text-red-800">
+                    <strong>⚠️ Warning:</strong> Your CGPA ({formData.cgpa}) is below the minimum
+                    requirement ({job.eligibility.cgpa}). You may not be eligible for this position.
+                  </p>
+                </div>
+              )}
+
+              {job.eligibility?.cgpa && formData.cgpa && parseFloat(formData.cgpa) >= job.eligibility.cgpa && (
+                <div className="bg-green-50 border border-green-200 p-3 rounded-lg">
+                  <p className="text-xs text-green-800">
+                    <strong>✓</strong> You meet the CGPA requirement ({job.eligibility.cgpa})
+                  </p>
+                </div>
+              )}
+
               {job.registrationLink && (
                 <div className="bg-blue-50 border border-blue-200 p-3 rounded-lg">
                   <p className="text-xs text-blue-800">
-                    <strong>Note:</strong> After submitting here, you'll need to complete the application on the company's website.
+                    <strong>Note:</strong> After clicking submit, you'll be redirected to the company's website to complete your application.
                   </p>
                 </div>
               )}
@@ -279,7 +325,7 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ job, onClose }) => {
                   Cancel
                 </Button>
                 <Button type="submit" disabled={isSubmitting}>
-                  {isSubmitting ? 'Submitting...' : 'Submit Application'}
+                  {isSubmitting ? 'Submitting...' : job.registrationLink ? 'Continue to Company Portal' : 'Submit Application'}
                 </Button>
               </div>
             </form>

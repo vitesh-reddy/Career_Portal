@@ -89,5 +89,5 @@ app.use((err, req, res, next) => {
 });
 
 app.listen(PORT, () =>
-  console.log(`🚀 Career Portal Server running at http://localhost:${PORT}`)
+  console.log(` Career Portal Server running at http://localhost:${PORT}`)
 );

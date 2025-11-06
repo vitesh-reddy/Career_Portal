@@ -50,8 +50,8 @@ interface JobContextType {
   jobCount: number;
   hasMoreJobs: boolean;
   isLoadingJobs: boolean;
-  fetchJobs: (page: number, search?: string) => Promise<void>;
-  refreshJobs: () => Promise<void>;
+  fetchJobs: (page: number, search?: string, isAdmin?: boolean, append?: boolean) => Promise<void>;
+  refreshJobs: (isAdmin?: boolean) => Promise<void>;
 
   // Application Management (Admin)
   applications: Application[];
@@ -112,39 +112,38 @@ export const JobProvider: React.FC<JobProviderProps> = ({ children }) => {
     return saved ? JSON.parse(saved) : [];
   });
 
-  const jobCache = useRef<Record<number, Job[]>>({});
   const applicationCache = useRef<Record<string, Application[]>>({});
 
   // Fetch paginated jobs (works for both admin and user)
   const fetchJobs = useCallback(
-    async (page = 1, search = '') => {
+    async (page = 1, search = '', isAdmin = false, append = false) => {
       setIsLoadingJobs(true);
       try {
         const skip = (page - 1) * PAGE_SIZE;
-        const cacheKey = page;
 
-        if (!search && jobCache.current[cacheKey]) {
-          setJobs(jobCache.current[cacheKey]);
-          setIsLoadingJobs(false);
-          return;
-        }
-
-        // Fetch from appropriate endpoint
-        const endpoint = '/jobs/all';
+        // Use admin endpoint for admin, public endpoint for users
+        const endpoint = isAdmin ? '/admin/jobs' : '/jobs/all';
         const response = await axiosInstance.get(endpoint, {
           params: { skip, limit: PAGE_SIZE, search },
         });
 
         const { data: newJobs, metadata } = response.data;
-        setJobs(newJobs);
-        if (!search) {
-          jobCache.current[cacheKey] = newJobs;
+        
+        // If append is true, add to existing jobs; otherwise replace
+        if (append && page > 1) {
+          setJobs((prevJobs) => [...prevJobs, ...(newJobs || [])]);
+        } else {
+          setJobs(newJobs || []);
         }
         setHasMoreJobs(metadata.page < metadata.totalPages);
-        setJobCount(metadata.totalCount);
+        setJobCount(metadata.totalCount || 0);
       } catch (error: any) {
         console.error('Error fetching jobs:', error);
         toast.error('Failed to fetch jobs');
+        if (!append) {
+          setJobs([]);
+          setJobCount(0);
+        }
       } finally {
         setIsLoadingJobs(false);
       }
@@ -202,7 +201,6 @@ export const JobProvider: React.FC<JobProviderProps> = ({ children }) => {
       if (response.data.success) {
         setJobs((prev) => [response.data.data.job, ...prev]);
         setJobCount((prev) => prev + 1);
-        jobCache.current = {};
         toast.success(response.data.message || 'Job created successfully');
       }
     } catch (error: any) {
@@ -217,7 +215,6 @@ export const JobProvider: React.FC<JobProviderProps> = ({ children }) => {
       const response = await axiosInstance.patch(`/admin/jobs/${id}`, jobData);
       if (response.data.success) {
         setJobs((prev) => prev.map((job) => (job._id === id ? response.data.data.job : job)));
-        jobCache.current = {};
         toast.success(response.data.message || 'Job updated successfully');
       }
     } catch (error: any) {
@@ -232,7 +229,6 @@ export const JobProvider: React.FC<JobProviderProps> = ({ children }) => {
       const response = await axiosInstance.patch(`/admin/jobs/${id}/toggle-status`);
       if (response.data.success) {
         setJobs((prev) => prev.map((job) => (job._id === id ? response.data.data.job : job)));
-        jobCache.current = {};
         toast.success(response.data.message || 'Job status updated');
       }
     } catch (error: any) {
@@ -248,7 +244,6 @@ export const JobProvider: React.FC<JobProviderProps> = ({ children }) => {
       if (response.data.success) {
         setJobs((prev) => prev.filter((job) => job._id !== id));
         setJobCount((prev) => prev - 1);
-        jobCache.current = {};
         toast.success(response.data.message || 'Job deleted successfully');
       }
     } catch (error: any) {
@@ -262,11 +257,22 @@ export const JobProvider: React.FC<JobProviderProps> = ({ children }) => {
     try {
       const response = await axiosInstance.patch(`/admin/applications/${id}/status`, { status });
       if (response.data.success) {
-        setApplications((prev) => prev.map((app) => (app._id === id ? response.data.data.applicant : app)));
-        toast.success(response.data.message || 'Application status updated');
+        // Update the application in the state with the new status
+        setApplications((prev) => {
+          const updated = prev.map((app) => {
+            if (app._id === id) {
+              return { ...app, status: status as 'pending' | 'shortlisted' | 'rejected' | 'selected' };
+            }
+            return app;
+          });
+          return updated;
+        });
+        
+        // Clear the cache for this job to force refetch on next page change
+        applicationCache.current = {};
       }
     } catch (error: any) {
-      toast.error(error.response?.data?.message || 'Failed to update application status');
+      console.error('JobContext: Update error', error.response?.data || error);
       throw error;
     }
   }, []);
@@ -286,9 +292,8 @@ export const JobProvider: React.FC<JobProviderProps> = ({ children }) => {
   }, []);
 
   // Refresh jobs
-  const refreshJobs = useCallback(async () => {
-    jobCache.current = {};
-    await fetchJobs(1);
+  const refreshJobs = useCallback(async (isAdmin = false) => {
+    await fetchJobs(1, '', isAdmin, false); // Don't append on refresh
   }, [fetchJobs]);
 
   // Fetch count of applicants for a specific job
@@ -349,7 +354,7 @@ export const JobProvider: React.FC<JobProviderProps> = ({ children }) => {
   const handleSearch = useCallback(
     (query: string) => {
       setSearchQuery(query);
-      fetchJobs(1, query);
+      fetchJobs(1, query, false, false); // Don't append on search
     },
     [fetchJobs]
   );

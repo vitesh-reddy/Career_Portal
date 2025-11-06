@@ -46,8 +46,7 @@ export const getAllJobs = async (skip = 0, limit = 10) => {
       Job.find()
         .sort({ createdAt: -1, _id: 1 })
         .skip(skip)
-        .limit(limit)
-        .select('title location type status noOfApplications createdAt description requirements skills'),
+        .limit(limit),
       Job.countDocuments()
     ]);
 
@@ -76,10 +75,9 @@ export const getActiveJobs = async (skip = 0, limit = 10, search = '') => {
     const filter = { status: 'active' };
     const trimmedSearch = search.trim().toLowerCase();
 
-    // Fetch all active jobs
+    // Fetch all active jobs (with all fields)
     const allJobs = await Job.find(filter)
-      .sort({ createdAt: -1, _id: -1 })
-      .select('title description skills location type requirements');
+      .sort({ createdAt: -1, _id: -1 });
 
     let resultJobs;
     let totalCount = allJobs.length;
@@ -93,9 +91,11 @@ export const getActiveJobs = async (skip = 0, limit = 10, search = '') => {
         const keywords = trimmedSearch.split(/\s+/);
 
         keywords.forEach(kw => {
+          if (job.companyName?.toLowerCase().includes(kw)) score += 4;
           if (job.title?.toLowerCase().includes(kw)) score += 3;
           if (job.location?.toLowerCase().includes(kw)) score += 2;
           if (job.type?.toLowerCase().includes(kw)) score += 2;
+          if (job.workMode?.toLowerCase().includes(kw)) score += 1;
           if (job.skills?.some(skill => skill.toLowerCase().includes(kw))) score += 1;
         });
 

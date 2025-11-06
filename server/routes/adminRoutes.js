@@ -6,7 +6,8 @@ const router = express.Router();
 
 // Auth routes
 router.post("/login", validateCreds, loginAdmin);
-router.get("/logout", logoutAdmin);
+router.post("/logout", logoutAdmin);
+router.get("/logout", logoutAdmin); // Support both GET and POST
 router.get("/me", protectAdmin, getAdminProfile);
 
 // Create default admin (for initial setup)
@@ -226,7 +227,9 @@ router.get('/applications/view/:id', async (req, res) => {
 
 router.patch('/applications/:id/status', async (req, res) => {
   try {
+    console.log('📝 Updating application status:', { id: req.params.id, status: req.body.status });
     const updatedApplication = await updateApplicationStatus(req.params.id, req.body.status);
+    console.log('✅ Updated application:', updatedApplication);
     if (!updatedApplication) {
       return res.status(404).json({
         success: false,

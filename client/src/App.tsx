@@ -1,5 +1,6 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+// import { Toaster } from 'sonner';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider, useAuth } from '@contexts/AuthContext';
 import { JobProvider } from '@contexts/JobContext';
@@ -35,14 +36,21 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode; adminOnly?: boolean 
   return <>{children}</>;
 };
 
+// Import new pages
+import CreateEditJobPage from '@pages/admin/CreateEditJobPage';
+import ViewApplicantsPage from '@pages/admin/ViewApplicantsPage';
+import ApplyJobPage from '@pages/user/ApplyJobPage';
+
 const App: React.FC = () => {
   return (
     <BrowserRouter>
       <AuthProvider>
         <JobProvider>
-          <Toaster position="top-right" />
+          <Toaster />
           <Routes>
             <Route path="/login" element={<LoginPage />} />
+            
+            {/* Admin Routes */}
             <Route
               path="/admin/dashboard"
               element={
@@ -52,6 +60,40 @@ const App: React.FC = () => {
               }
             />
             <Route
+              path="/admin/jobs"
+              element={
+                <ProtectedRoute adminOnly>
+                  <AdminDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/jobs/create"
+              element={
+                <ProtectedRoute adminOnly>
+                  <CreateEditJobPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/jobs/:id/edit"
+              element={
+                <ProtectedRoute adminOnly>
+                  <CreateEditJobPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/jobs/:jobId/applicants"
+              element={
+                <ProtectedRoute adminOnly>
+                  <ViewApplicantsPage />
+                </ProtectedRoute>
+              }
+            />
+            
+            {/* User Routes */}
+            <Route
               path="/jobs"
               element={
                 <ProtectedRoute>
@@ -59,6 +101,15 @@ const App: React.FC = () => {
                 </ProtectedRoute>
               }
             />
+            <Route
+              path="/jobs/:jobId/apply"
+              element={
+                <ProtectedRoute>
+                  <ApplyJobPage />
+                </ProtectedRoute>
+              }
+            />
+            
             <Route path="/" element={<Navigate to="/login" replace />} />
             <Route path="*" element={<Navigate to="/login" replace />} />
           </Routes>
