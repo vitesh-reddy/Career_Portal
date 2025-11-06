@@ -8,7 +8,6 @@ A modern, full-stack career portal application built with React, TypeScript, and
 - **Complete Job Management**: Create, edit, delete, and toggle job status (active/inactive)
 - **Application Tracking**: View and manage job applications with status updates
 - **Pagination Support**: Efficient handling of large datasets
-- **Real-time Statistics**: Track application counts per job
 - **Secure Authentication**: JWT-based admin authentication
 
 ### For Job Seekers
