@@ -31,8 +31,8 @@ const JobListPagination: React.FC<JobListPaginationProps> = ({
         <i className="fas fa-chevron-left mr-2"></i>
         Previous
       </Button>
-      <span className="text-sm font-medium text-gray-700 px-4 py-2 bg-gray-50 rounded-md">
-        Page <span className="text-blue-600">{currentPage}</span> of {totalPages}
+      <span className="text-sm font-medium text-foreground px-4 py-2 bg-muted rounded-md border border-border">
+        Page <span className="text-primary font-semibold">{currentPage}</span> of {totalPages}
       </span>
       <Button
         variant="outline"

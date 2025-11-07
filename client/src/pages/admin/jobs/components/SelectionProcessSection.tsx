@@ -33,8 +33,8 @@ const SelectionProcessSection: React.FC<SelectionProcessSectionProps> = ({
 
   return (
     <div>
-      <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-        <i className="fas fa-clipboard-check text-orange-600"></i>
+      <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
+        <i className="fas fa-clipboard-check text-accent"></i>
         Selection Process & Registration
       </h3>
       <div className="space-y-4">
@@ -57,10 +57,10 @@ const SelectionProcessSection: React.FC<SelectionProcessSectionProps> = ({
               {selectionProcess.map((process, index) => (
                 <div
                   key={index}
-                  className="flex items-center justify-between p-3 rounded-lg bg-orange-50 border border-orange-200"
+                  className="flex items-center justify-between p-3 rounded-lg bg-accent/10 border border-accent/30"
                 >
-                  <span className="text-sm text-gray-700 flex items-center gap-2">
-                    <span className="flex items-center justify-center w-6 h-6 rounded-full bg-orange-200 text-orange-700 text-xs font-semibold">
+                  <span className="text-sm text-foreground flex items-center gap-2">
+                    <span className="flex items-center justify-center w-6 h-6 rounded-full bg-accent/30 text-accent-foreground text-xs font-semibold">
                       {index + 1}
                     </span>
                     {process}
@@ -68,7 +68,7 @@ const SelectionProcessSection: React.FC<SelectionProcessSectionProps> = ({
                   <button
                     type="button"
                     onClick={() => onRemoveProcess(process)}
-                    className="text-orange-600 hover:text-orange-800 transition-colors"
+                    className="text-accent hover:text-accent/80 transition-colors"
                   >
                     <i className="fas fa-times"></i>
                   </button>

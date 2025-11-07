@@ -14,8 +14,8 @@ interface CompensationSectionProps {
 const CompensationSection: React.FC<CompensationSectionProps> = ({ formData, onChange }) => {
   return (
     <div>
-      <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-        <i className="fas fa-money-bill-wave text-green-600"></i>
+      <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
+        <i className="fas fa-money-bill-wave text-accent"></i>
         Compensation
       </h3>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

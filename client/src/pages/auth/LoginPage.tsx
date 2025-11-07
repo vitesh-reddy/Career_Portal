@@ -37,11 +37,11 @@ const LoginPage: React.FC = () => {
       <Card className="w-full max-w-md shadow-lg">
         <CardHeader className="space-y-3 text-center">
           <div className="flex justify-center">
-            <div className="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center shadow-md">
-              <i className="fas fa-briefcase text-white text-2xl"></i>
+            <div className="w-16 h-16 bg-primary rounded-full flex items-center justify-center shadow-md">
+              <i className="fas fa-briefcase text-primary-foreground text-2xl"></i>
             </div>
           </div>
-          <CardTitle className="text-3xl font-bold text-gray-900">Career Portal</CardTitle>
+          <CardTitle className="text-3xl font-bold text-foreground">Career Portal</CardTitle>
           <CardDescription className="text-base">
             {isAdmin
               ? 'Admin login to manage job postings and applications'
@@ -76,7 +76,7 @@ const LoginPage: React.FC = () => {
             <form onSubmit={handleAdminLogin} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="email" className="flex items-center gap-2">
-                  <i className="fas fa-envelope text-gray-600"></i>
+                  <i className="fas fa-envelope text-muted-foreground"></i>
                   Email
                 </Label>
                 <Input
@@ -119,8 +119,8 @@ const LoginPage: React.FC = () => {
           ) : (
             /* Guest/User Access */
             <div className="space-y-4">
-              <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
-                <p className="text-sm text-blue-800 text-center flex items-center justify-center gap-2">
+              <div className="p-4 bg-primary/5 border border-primary/20 rounded-lg">
+                <p className="text-sm text-foreground text-center flex items-center justify-center gap-2">
                   <i className="fas fa-info-circle"></i>
                   No registration required! Start browsing and applying for jobs right away.
                 </p>

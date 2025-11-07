@@ -54,15 +54,15 @@ const ViewApplicantsPage: React.FC = () => {
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'pending':
-        return 'bg-yellow-100 text-yellow-800';
+        return 'bg-secondary/20 text-foreground border border-secondary/40';
       case 'shortlisted':
-        return 'bg-blue-100 text-blue-800';
+        return 'bg-primary/20 text-primary border border-primary/40';
       case 'selected':
-        return 'bg-green-100 text-green-800';
+        return 'bg-accent/20 text-accent-foreground border border-accent/40';
       case 'rejected':
-        return 'bg-red-100 text-red-800';
+        return 'bg-destructive/20 text-destructive border border-destructive/40';
       default:
-        return 'bg-gray-100 text-gray-800';
+        return 'bg-muted text-muted-foreground border border-border';
     }
   };
 
@@ -70,8 +70,8 @@ const ViewApplicantsPage: React.FC = () => {
     return (
       <div className="max-w-6xl mx-auto py-16 px-4">
         <div className="text-center">
-          <i className="fas fa-spinner fa-spin text-4xl text-blue-600 mb-4"></i>
-          <p className="text-gray-600 text-lg">Loading applicants...</p>
+          <i className="fas fa-spinner fa-spin text-4xl text-primary mb-4"></i>
+          <p className="text-muted-foreground text-lg">Loading applicants...</p>
         </div>
       </div>
     );
@@ -79,7 +79,7 @@ const ViewApplicantsPage: React.FC = () => {
 
   return (
     <div className="max-w-6xl mx-auto py-8 px-4">
-      <Button variant="ghost" onClick={() => navigate('/admin/jobs')} className="mb-6 hover:bg-gray-100">
+      <Button variant="ghost" onClick={() => navigate('/admin/jobs')} className="mb-6 hover:bg-muted">
         <i className="fas fa-arrow-left mr-2"></i>
         Back to Jobs
       </Button>
@@ -89,8 +89,8 @@ const ViewApplicantsPage: React.FC = () => {
       {/* Applicants List */}
       <div className="space-y-4 mt-6">
         <div className="flex items-center gap-2 mb-4">
-          <i className="fas fa-user-friends text-xl text-blue-600"></i>
-          <h2 className="text-xl font-semibold text-gray-800">Applicants ({applications.length})</h2>
+          <i className="fas fa-user-friends text-xl text-primary"></i>
+          <h2 className="text-xl font-semibold text-foreground">Applicants ({applications.length})</h2>
         </div>
 
         {isLoadingApplications || applications.length === 0 ? (

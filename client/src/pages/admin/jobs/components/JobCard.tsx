@@ -24,35 +24,35 @@ const JobCard: React.FC<JobCardProps> = ({ job, onToggleStatus, onDelete }) => {
   const navigate = useNavigate();
 
   return (
-    <Card className="p-6 hover:shadow-md transition-shadow duration-200 border-l-4 border-l-blue-500">
+    <Card className="p-6 hover:shadow-md transition-shadow duration-200 border-l-4 border-l-primary">
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         {/* Job Info */}
         <div className="flex-1">
           <div className="flex items-start gap-3">
             <div className="flex-1">
-              <h3 className="text-lg font-semibold text-gray-800 flex items-center gap-2">
-                <i className="fas fa-briefcase text-blue-600 text-sm"></i>
+              <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
+                <i className="fas fa-briefcase text-primary text-sm"></i>
                 {job.title}
               </h3>
-              <p className="text-sm text-gray-600 mt-1 flex items-center gap-1">
-                <i className="fas fa-building text-xs text-gray-400"></i>
+              <p className="text-sm text-muted-foreground mt-1 flex items-center gap-1">
+                <i className="fas fa-building text-xs text-muted-foreground"></i>
                 {job.companyName}
               </p>
               <div className="flex flex-wrap gap-2 mt-3">
-                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
+                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary border border-primary/30">
                   <i className="fas fa-map-marker-alt"></i>
                   {job.location}
                 </span>
-                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-purple-50 text-purple-700 border border-purple-200">
+                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-secondary/10 text-secondary-foreground border border-secondary/30">
                   <i className="fas fa-laptop-house"></i>
                   {job.workMode || 'Onsite'}
                 </span>
-                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-gray-50 text-gray-700 border border-gray-200">
+                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-muted text-muted-foreground border border-border">
                   <i className="fas fa-clock"></i>
                   {job.type}
                 </span>
                 {job.noOfApplications > 0 && (
-                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-green-50 text-green-700 border border-green-200">
+                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-accent/10 text-accent-foreground border border-accent/30">
                     <i className="fas fa-users"></i>
                     {job.noOfApplications} {job.noOfApplications === 1 ? 'Application' : 'Applications'}
                   </span>
@@ -63,8 +63,8 @@ const JobCard: React.FC<JobCardProps> = ({ job, onToggleStatus, onDelete }) => {
               <span
                 className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold ${
                   job.status === 'active'
-                    ? 'bg-green-100 text-green-700 border border-green-300'
-                    : 'bg-gray-100 text-gray-600 border border-gray-300'
+                    ? 'bg-accent/20 text-accent-foreground border border-accent/40'
+                    : 'bg-muted text-muted-foreground border border-border'
                 }`}
               >
                 <i className={`fas ${job.status === 'active' ? 'fa-check-circle' : 'fa-pause-circle'}`}></i>
@@ -81,7 +81,7 @@ const JobCard: React.FC<JobCardProps> = ({ job, onToggleStatus, onDelete }) => {
             size="sm"
             onClick={() => navigate(`/admin/jobs/${job._id}/applicants`)}
             disabled={job.noOfApplications === 0}
-            className="shadow-sm hover:bg-blue-50"
+            className="shadow-sm hover:bg-primary/10"
           >
             <i className="fas fa-eye mr-1"></i>
             Applicants
@@ -99,7 +99,7 @@ const JobCard: React.FC<JobCardProps> = ({ job, onToggleStatus, onDelete }) => {
             variant="outline"
             size="sm"
             onClick={() => onToggleStatus(job)}
-            className="shadow-sm hover:bg-purple-50"
+            className="shadow-sm hover:bg-primary/10"
           >
             <i className={`fas ${job.status === 'active' ? 'fa-pause' : 'fa-play'} mr-1`}></i>
             {job.status === 'active' ? 'Pause' : 'Activate'}

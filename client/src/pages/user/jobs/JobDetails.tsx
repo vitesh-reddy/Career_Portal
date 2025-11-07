@@ -55,13 +55,13 @@ const JobDetails: React.FC = () => {
 
   if (!job) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-background">
         <UserPortalHeader user={user} onLogout={handleLogout} />
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex items-center justify-center min-h-[400px]">
             <div className="text-center">
-              <i className="fas fa-spinner fa-spin text-4xl text-blue-600 mb-4"></i>
-              <p className="text-gray-600">Loading job details...</p>
+              <i className="fas fa-spinner fa-spin text-4xl text-primary mb-4"></i>
+              <p className="text-muted-foreground">Loading job details...</p>
             </div>
           </div>
         </main>
@@ -88,7 +88,7 @@ const JobDetails: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-background">
       <UserPortalHeader user={user} onLogout={handleLogout} />
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div className="max-w-5xl mx-auto">
@@ -104,21 +104,21 @@ const JobDetails: React.FC = () => {
         </Button>
       </div>
 
-      <Card className="border-l-4 border-l-blue-500">
+      <Card className="border-l-4 border-l-primary">
         <CardContent className="p-8">
           {/* Company Header */}
           <div className="mb-6">
             <div className="flex items-center gap-3 mb-2">
-              <i className="fas fa-building text-3xl text-blue-600"></i>
+              <i className="fas fa-building text-3xl text-primary"></i>
               <div>
-                <h1 className="text-3xl font-bold text-gray-900">{job.companyName}</h1>
+                <h1 className="text-3xl font-bold text-foreground">{job.companyName}</h1>
                 <div className="flex gap-3 mt-2">
                   {job.companyWebsite && (
                     <a
                       href={job.companyWebsite}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-sm text-blue-600 hover:underline flex items-center gap-1"
+                      className="text-sm text-primary hover:underline flex items-center gap-1"
                     >
                       <i className="fas fa-globe"></i>
                       Website
@@ -129,7 +129,7 @@ const JobDetails: React.FC = () => {
                       href={job.companyLinkedIn}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-sm text-blue-600 hover:underline flex items-center gap-1"
+                      className="text-sm text-primary hover:underline flex items-center gap-1"
                     >
                       <i className="fab fa-linkedin"></i>
                       LinkedIn
@@ -142,30 +142,30 @@ const JobDetails: React.FC = () => {
 
           {/* Job Title */}
           <h2 className="text-2xl font-semibold mb-4 flex items-center gap-2">
-            <i className="fas fa-briefcase text-blue-600"></i>
+            <i className="fas fa-briefcase text-primary"></i>
             {job.title}
           </h2>
 
           {/* Quick Info */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-            <div className="flex items-center gap-2 text-gray-700">
-              <i className="fas fa-map-marker-alt text-blue-600"></i>
+            <div className="flex items-center gap-2 text-foreground">
+              <i className="fas fa-map-marker-alt text-primary"></i>
               <div>
-                <span className="text-xs text-gray-500 block">Location</span>
+                <span className="text-xs text-muted-foreground block">Location</span>
                 <span className="font-medium">{job.location}</span>
               </div>
             </div>
-            <div className="flex items-center gap-2 text-gray-700">
-              <i className="fas fa-laptop-house text-blue-600"></i>
+            <div className="flex items-center gap-2 text-foreground">
+              <i className="fas fa-laptop-house text-primary"></i>
               <div>
-                <span className="text-xs text-gray-500 block">Work Mode</span>
+                <span className="text-xs text-muted-foreground block">Work Mode</span>
                 <span className="font-medium">{job.workMode || 'Onsite'}</span>
               </div>
             </div>
-            <div className="flex items-center gap-2 text-gray-700">
-              <i className="fas fa-clock text-blue-600"></i>
+            <div className="flex items-center gap-2 text-foreground">
+              <i className="fas fa-clock text-primary"></i>
               <div>
-                <span className="text-xs text-gray-500 block">Type</span>
+                <span className="text-xs text-muted-foreground block">Type</span>
                 <span className="font-medium">{job.type}</span>
               </div>
             </div>
@@ -174,22 +174,22 @@ const JobDetails: React.FC = () => {
           {/* Compensation */}
           <div className="mb-6">
             <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
-              <i className="fas fa-money-bill-wave text-green-600"></i>
+              <i className="fas fa-money-bill-wave text-accent"></i>
               Compensation
             </h3>
             <div className="flex flex-wrap gap-3">
               {job.stipend && (
-                <span className="bg-green-50 text-green-700 px-4 py-2 rounded-lg font-medium border border-green-200">
+                <span className="bg-accent/10 text-accent-foreground px-4 py-2 rounded-lg font-medium border border-accent/30">
                   Stipend: ₹{job.stipend.toLocaleString()}/month
                 </span>
               )}
               {job.ctc && (
-                <span className="bg-green-50 text-green-700 px-4 py-2 rounded-lg font-medium border border-green-200">
+                <span className="bg-accent/10 text-accent-foreground px-4 py-2 rounded-lg font-medium border border-accent/30">
                   CTC: {job.ctc}
                 </span>
               )}
               {job.bond && (
-                <span className="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg border border-gray-200">
+                <span className="bg-muted text-muted-foreground px-4 py-2 rounded-lg border border-border">
                   Bond: {job.bond}
                 </span>
               )}
@@ -199,24 +199,24 @@ const JobDetails: React.FC = () => {
           {/* Description */}
           <div className="mb-6">
             <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
-              <i className="fas fa-info-circle text-blue-600"></i>
+              <i className="fas fa-info-circle text-primary"></i>
               Job Description
             </h3>
-            <p className="text-gray-700 whitespace-pre-line">{job.description}</p>
+            <p className="text-foreground whitespace-pre-line">{job.description}</p>
           </div>
 
           {/* Skills Required */}
           {job.skills && job.skills.length > 0 && (
             <div className="mb-6">
               <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
-                <i className="fas fa-code text-purple-600"></i>
+                <i className="fas fa-code text-secondary"></i>
                 Skills Required
               </h3>
               <div className="flex flex-wrap gap-2">
                 {job.skills.map((skill: string, idx: number) => (
                   <span
                     key={idx}
-                    className="bg-purple-50 text-purple-700 px-3 py-1 rounded-full border border-purple-200"
+                    className="bg-secondary/10 text-secondary-foreground px-3 py-1 rounded-full border border-secondary/30"
                   >
                     {skill}
                   </span>
@@ -229,32 +229,32 @@ const JobDetails: React.FC = () => {
           {job.eligibility && (
             <div className="mb-6">
               <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
-                <i className="fas fa-check-circle text-blue-600"></i>
+                <i className="fas fa-check-circle text-primary"></i>
                 Eligibility Criteria
               </h3>
-              <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
+              <div className="bg-primary/5 p-4 rounded-lg border border-primary/20">
                 <ul className="space-y-2">
                   {job.eligibility.batch && (
                     <li className="flex items-center gap-2">
-                      <i className="fas fa-calendar-alt text-blue-600"></i>
+                      <i className="fas fa-calendar-alt text-primary"></i>
                       <span>Batch: <strong>{job.eligibility.batch}</strong></span>
                     </li>
                   )}
                   {job.eligibility.cgpa && (
                     <li className="flex items-center gap-2">
-                      <i className="fas fa-chart-line text-blue-600"></i>
+                      <i className="fas fa-chart-line text-primary"></i>
                       <span>Minimum CGPA: <strong>{job.eligibility.cgpa}</strong></span>
                     </li>
                   )}
                   {job.eligibility.branches && job.eligibility.branches.length > 0 && (
                     <li className="flex items-center gap-2">
-                      <i className="fas fa-graduation-cap text-blue-600"></i>
+                      <i className="fas fa-graduation-cap text-primary"></i>
                       <span>Branches: <strong>{job.eligibility.branches.join(', ')}</strong></span>
                     </li>
                   )}
                   {job.eligibility.backlogAllowed !== undefined && (
                     <li className="flex items-center gap-2">
-                      <i className={`fas ${job.eligibility.backlogAllowed ? 'fa-check' : 'fa-times'} text-${job.eligibility.backlogAllowed ? 'green' : 'red'}-600`}></i>
+                      <i className={`fas ${job.eligibility.backlogAllowed ? 'fa-check' : 'fa-times'} text-${job.eligibility.backlogAllowed ? 'accent' : 'destructive'}`}></i>
                       <span>Backlogs: <strong>{job.eligibility.backlogAllowed ? 'Allowed' : 'Not Allowed'}</strong></span>
                     </li>
                   )}
@@ -267,16 +267,16 @@ const JobDetails: React.FC = () => {
           {job.selectionProcess && job.selectionProcess.length > 0 && (
             <div className="mb-6">
               <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
-                <i className="fas fa-list-ol text-orange-600"></i>
+                <i className="fas fa-list-ol text-accent"></i>
                 Selection Process
               </h3>
               <ol className="space-y-2">
                 {job.selectionProcess.map((step: string, idx: number) => (
                   <li key={idx} className="flex items-start gap-3">
-                    <span className="bg-orange-100 text-orange-700 w-8 h-8 rounded-full flex items-center justify-center font-semibold flex-shrink-0">
+                    <span className="bg-accent/20 text-accent-foreground w-8 h-8 rounded-full flex items-center justify-center font-semibold flex-shrink-0">
                       {idx + 1}
                     </span>
-                    <span className="text-gray-700 pt-1">{step}</span>
+                    <span className="text-foreground pt-1">{step}</span>
                   </li>
                 ))}
               </ol>
@@ -287,18 +287,18 @@ const JobDetails: React.FC = () => {
           {job.requirements && (
             <div className="mb-6">
               <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
-                <i className="fas fa-clipboard-list text-red-600"></i>
+                <i className="fas fa-clipboard-list text-destructive"></i>
                 Additional Requirements
               </h3>
-              <p className="text-gray-700 whitespace-pre-line">{job.requirements}</p>
+              <p className="text-foreground whitespace-pre-line">{job.requirements}</p>
             </div>
           )}
 
           {/* Registration Deadline */}
           {job.registrationDeadline && (
             <div className="mb-6">
-              <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-                <div className="flex items-center gap-2 text-red-700">
+              <div className="bg-destructive/10 border border-destructive/30 rounded-lg p-4">
+                <div className="flex items-center gap-2 text-destructive">
                   <i className="fas fa-exclamation-triangle text-xl"></i>
                   <div>
                     <span className="font-semibold">Registration Deadline:</span>

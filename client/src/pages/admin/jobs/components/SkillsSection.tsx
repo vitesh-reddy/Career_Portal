@@ -26,8 +26,8 @@ const SkillsSection: React.FC<SkillsSectionProps> = ({
 
   return (
     <div>
-      <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-        <i className="fas fa-code text-blue-600"></i>
+      <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
+        <i className="fas fa-code text-primary"></i>
         Required Skills *
       </h3>
       <div className="space-y-3">
@@ -48,14 +48,14 @@ const SkillsSection: React.FC<SkillsSectionProps> = ({
             {skills.map((skill, index) => (
               <span
                 key={index}
-                className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm bg-blue-100 text-blue-700 border border-blue-200"
+                className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm bg-primary/10 text-primary border border-primary/30 font-medium"
               >
                 <i className="fas fa-code text-xs"></i>
                 {skill}
                 <button
                   type="button"
                   onClick={() => onRemoveSkill(skill)}
-                  className="hover:text-blue-900 transition-colors"
+                  className="hover:text-primary/80 transition-colors"
                 >
                   <i className="fas fa-times"></i>
                 </button>

@@ -177,27 +177,27 @@ const CreateEditJobPage: React.FC = () => {
     return (
       <div className="max-w-4xl mx-auto py-16">
         <div className="text-center">
-          <i className="fas fa-spinner fa-spin text-4xl text-blue-600 mb-4"></i>
-          <p className="text-gray-600 text-lg">Loading job details...</p>
+          <i className="fas fa-spinner fa-spin text-4xl text-primary mb-4"></i>
+          <p className="text-muted-foreground text-lg">Loading job details...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
+    <div className="min-h-screen bg-background py-8">
       <div className="max-w-4xl mx-auto px-4">
         {/* Header */}
         <div className="mb-6">
-          <Button variant="ghost" onClick={() => navigate('/admin/jobs')} className="mb-4 hover:bg-gray-100">
+          <Button variant="ghost" onClick={() => navigate('/admin/jobs')} className="mb-4 hover:bg-muted">
             <i className="fas fa-arrow-left mr-2"></i>
             Back to Jobs
           </Button>
-          <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-3">
-            <i className={`fas ${isEditMode ? 'fa-edit' : 'fa-plus-circle'} text-blue-600`}></i>
+          <h1 className="text-3xl font-bold text-foreground flex items-center gap-3">
+            <i className={`fas ${isEditMode ? 'fa-edit' : 'fa-plus-circle'} text-primary`}></i>
             {isEditMode ? 'Edit Job Posting' : 'Create New Job Posting'}
           </h1>
-          <p className="text-gray-600 mt-2">
+          <p className="text-muted-foreground mt-2">
             {isEditMode ? 'Update the job details below' : 'Fill in the details to create a new job posting'}
           </p>
         </div>
@@ -207,7 +207,7 @@ const CreateEditJobPage: React.FC = () => {
           <Card className="p-6 space-y-8">
             <BasicInfoSection formData={formData} onChange={handleChange} />
             
-            <hr className="border-gray-200" />
+            <hr className="border-border" />
             
             <SkillsSection
               skills={formData.skills}
@@ -217,7 +217,7 @@ const CreateEditJobPage: React.FC = () => {
               onRemoveSkill={removeSkill}
             />
             
-            <hr className="border-gray-200" />
+            <hr className="border-border" />
             
             <CompensationSection formData={formData} onChange={handleChange} />
             
@@ -256,7 +256,7 @@ const CreateEditJobPage: React.FC = () => {
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={loading} className="bg-blue-600 hover:bg-blue-700">
+            <Button type="submit" disabled={loading}>
               {loading ? (
                 <>
                   <i className="fas fa-spinner fa-spin mr-2"></i>

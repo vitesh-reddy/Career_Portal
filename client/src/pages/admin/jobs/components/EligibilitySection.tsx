@@ -34,8 +34,8 @@ const EligibilitySection: React.FC<EligibilitySectionProps> = ({
 
   return (
     <div>
-      <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-        <i className="fas fa-graduation-cap text-purple-600"></i>
+      <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
+        <i className="fas fa-graduation-cap text-primary"></i>
         Eligibility Criteria
       </h3>
       <div className="space-y-4">
@@ -86,14 +86,14 @@ const EligibilitySection: React.FC<EligibilitySectionProps> = ({
               {formData.eligibilityBranches.map((branch, index) => (
                 <span
                   key={index}
-                  className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm bg-purple-100 text-purple-700 border border-purple-200"
+                  className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm bg-primary/10 text-primary border border-primary/30 font-medium"
                 >
                   <i className="fas fa-graduation-cap text-xs"></i>
                   {branch}
                   <button
                     type="button"
                     onClick={() => onRemoveBranch(branch)}
-                    className="hover:text-purple-900 transition-colors"
+                    className="hover:text-primary/80 transition-colors"
                   >
                     <i className="fas fa-times"></i>
                   </button>
@@ -110,7 +110,7 @@ const EligibilitySection: React.FC<EligibilitySectionProps> = ({
             name="eligibilityBacklogAllowed"
             checked={formData.eligibilityBacklogAllowed}
             onChange={onChange}
-            className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+            className="w-4 h-4 text-primary border-border rounded focus:ring-primary"
           />
           <Label htmlFor="eligibilityBacklogAllowed" className="cursor-pointer">
             Backlogs Allowed

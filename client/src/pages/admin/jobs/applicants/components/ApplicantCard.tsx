@@ -39,24 +39,24 @@ const ApplicantCard: React.FC<ApplicantCardProps> = ({ application, onStatusChan
         {/* Applicant Info */}
         <div className="flex-1 space-y-3">
           <div>
-            <h3 className="text-lg font-semibold text-gray-800 flex items-center gap-2">
-              <i className="fas fa-user text-blue-600"></i>
+            <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
+              <i className="fas fa-user text-primary"></i>
               {application.fullname}
             </h3>
             <div className="flex flex-wrap gap-4 mt-3 text-sm">
-              <span className="flex items-center gap-2 text-gray-600">
-                <i className="fas fa-envelope text-blue-500"></i>
+              <span className="flex items-center gap-2 text-muted-foreground">
+                <i className="fas fa-envelope text-primary"></i>
                 <span className="font-medium">{application.email}</span>
               </span>
               {application.phone && (
-                <span className="flex items-center gap-2 text-gray-600">
-                  <i className="fas fa-phone text-green-500"></i>
+                <span className="flex items-center gap-2 text-muted-foreground">
+                  <i className="fas fa-phone text-accent"></i>
                   <span className="font-medium">{application.phone}</span>
                 </span>
               )}
               {application.cgpa && (
-                <span className="flex items-center gap-2 text-gray-600">
-                  <i className="fas fa-graduation-cap text-purple-500"></i>
+                <span className="flex items-center gap-2 text-muted-foreground">
+                  <i className="fas fa-graduation-cap text-primary"></i>
                   <span className="font-medium">CGPA: {application.cgpa}</span>
                 </span>
               )}
@@ -70,7 +70,7 @@ const ApplicantCard: React.FC<ApplicantCardProps> = ({ application, onStatusChan
                 variant="outline"
                 size="sm"
                 onClick={() => window.open(application.profileUrl, '_blank')}
-                className="shadow-sm hover:bg-blue-50"
+                className="shadow-sm hover:bg-primary/10"
               >
                 <i className="fas fa-external-link-alt mr-2 text-xs"></i>
                 View Profile
@@ -81,7 +81,7 @@ const ApplicantCard: React.FC<ApplicantCardProps> = ({ application, onStatusChan
                 variant="outline"
                 size="sm"
                 onClick={() => window.open(application.redirectUrl, '_blank')}
-                className="shadow-sm hover:bg-purple-50"
+                className="shadow-sm hover:bg-primary/10"
               >
                 <i className="fas fa-link mr-2 text-xs"></i>
                 Company Application
@@ -90,7 +90,7 @@ const ApplicantCard: React.FC<ApplicantCardProps> = ({ application, onStatusChan
           </div>
 
           {/* Application Date */}
-          <p className="text-xs text-gray-500 flex items-center gap-1">
+          <p className="text-xs text-muted-foreground flex items-center gap-1">
             <i className="fas fa-calendar-alt"></i>
             Applied on: {new Date(application.appliedDate).toLocaleString('en-IN', {
               dateStyle: 'medium',
