@@ -17,6 +17,8 @@ interface ApplicationFormProps {
 const ApplicationForm: React.FC<ApplicationFormProps> = ({ job, onClose }) => {
   const { applyForJob } = useJob();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [jobSnapshot] = useState(job);
+  
   const [formData, setFormData] = useState(() => {
     const storedData = JSON.parse(localStorage.getItem('applicationData') || '{}');
     return {
@@ -62,8 +64,8 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ job, onClose }) => {
     const applicationData = {
       ...formData,
       cgpa: parseFloat(formData.cgpa),
-      jobId: job._id,
-      redirectUrl: job.registrationLink || '',
+      jobId: jobSnapshot._id,
+      redirectUrl: jobSnapshot.registrationLink || '',
       appliedDate: new Date().toISOString(),
     };
 
@@ -89,8 +91,8 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ job, onClose }) => {
 
     // Check CGPA eligibility
     const userCgpa = parseFloat(formData.cgpa);
-    if (job.eligibility?.cgpa && userCgpa < job.eligibility.cgpa) {
-      toast.error(`Sorry, minimum CGPA required is ${job.eligibility.cgpa}. Your CGPA: ${userCgpa}`);
+    if (jobSnapshot.eligibility?.cgpa && userCgpa < jobSnapshot.eligibility.cgpa) {
+      toast.error(`Sorry, minimum CGPA required is ${jobSnapshot.eligibility.cgpa}. Your CGPA: ${userCgpa}`);
       return;
     }
 
@@ -105,8 +107,8 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ job, onClose }) => {
     localStorage.setItem('applicationData', JSON.stringify(dataToSave));
 
     // If job has external registration link, redirect first then ask for confirmation
-    if (job.registrationLink) {
-      window.open(job.registrationLink, '_blank');
+    if (jobSnapshot.registrationLink && jobSnapshot.registrationLink.trim() !== '') {
+      window.open(jobSnapshot.registrationLink, '_blank');
       setShowConfirmDialog(true);
     } else {
       // No external link, submit directly
@@ -123,7 +125,7 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ job, onClose }) => {
     onClose();
   };
 
-  if (!job) {
+  if (!jobSnapshot) {
     return null;
   }
 
@@ -131,17 +133,17 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ job, onClose }) => {
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <Card className="w-full max-w-2xl max-h-[90vh] overflow-y-auto">
         <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle>Apply for {job.title}</CardTitle>
+          <CardTitle>Apply for {jobSnapshot.title}</CardTitle>
           <Button variant="ghost" size="icon" onClick={onClose}>
             <X className="w-4 h-4" />
           </Button>
         </CardHeader>
         <CardContent>
-          <JobDetailsSummary job={job} />
+          <JobDetailsSummary job={jobSnapshot} />
 
           {showConfirmDialog ? (
             <ConfirmationDialog
-              registrationLink={job.registrationLink}
+              registrationLink={jobSnapshot.registrationLink!}
               isSubmitting={isSubmitting}
               onConfirm={handleConfirmApplied}
               onCancel={handleCancelConfirm}
@@ -155,11 +157,11 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ job, onClose }) => {
               />
 
               <EligibilityWarning
-                jobEligibilityCgpa={job.eligibility?.cgpa}
+                jobEligibilityCgpa={jobSnapshot.eligibility?.cgpa}
                 userCgpa={formData.cgpa}
               />
 
-              {job.registrationLink && (
+              {jobSnapshot.registrationLink && (
                 <div className="bg-blue-50 border border-blue-200 p-3 rounded-lg">
                   <p className="text-xs text-blue-800">
                     <strong>Note:</strong> After clicking submit, you'll be redirected to the company's website to complete your application.
@@ -172,7 +174,7 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ job, onClose }) => {
                   Cancel
                 </Button>
                 <Button type="submit" disabled={isSubmitting}>
-                  {isSubmitting ? 'Submitting...' : job.registrationLink ? 'Continue to Company Portal' : 'Submit Application'}
+                  {isSubmitting ? 'Submitting...' : jobSnapshot.registrationLink ? 'Continue to Company Portal' : 'Submit Application'}
                 </Button>
               </div>
             </form>

@@ -7,14 +7,20 @@ import rateLimit from "express-rate-limit";
 import xss from "xss";
 import cookieParser from "cookie-parser";
 import pool from "./config/postgres.js";
+import { seedJobs } from './seed/seedJobs.js';
+import { seedApplications } from './seed/seedApplications.js';
 
 dotenv.config();
-pool.query("SELECT NOW()", (err, res) => {
+pool.query("SELECT NOW()", async (err, res) => {
   if (err) {
     console.error("❌ PostgreSQL connection failed:", err);
     process.exit(1);
   }
   console.log("✅ PostgreSQL connected at:", res.rows[0].now);
+  if (process.env.NODE_ENV === 'development') {
+      await seedJobs();
+      await seedApplications();
+    }  
 });
 
 // Route Imports

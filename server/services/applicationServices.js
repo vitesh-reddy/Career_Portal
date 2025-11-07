@@ -10,11 +10,16 @@ export const getApplicationsByJobId = async (jobId, skip = 0, limit = 10) => {
       throw new Error('Invalid skip or limit values');
     }
 
-    const applications = await Application.find({ jobId })
-      .sort({ appliedDate: -1 })
-      .skip(skip)
-      .limit(limit)
-      .select('fullname email appliedDate status jobId');
+    // PostgreSQL: Pass all options in the find method
+    const applications = await Application.find(
+      { jobId },
+      { 
+        sort: '-appliedDate',  // Sort by appliedDate descending (will be converted to applied_date)
+        skip, 
+        limit,
+        select: 'id fullname email appliedDate status jobId'  // Include id field
+      }
+    );
 
     return {
       data: applications,
@@ -38,14 +43,13 @@ export const getApplicationById = async (id) => {
 export const updateApplicationStatus = async (id, status) => {
   const updated = await Application.findByIdAndUpdate(
     id, 
-    { status }, 
-    { new: true, runValidators: true }
-  ).select('fullname email phone cgpa profileUrl redirectUrl appliedDate status jobId');
+    { status }
+  );
   return updated;
 };
 
 export const createApplication = async (data) => {
   const application = await Application.create(data);
-  await Job.findByIdAndUpdate(data.jobId, { $inc: { noOfApplications: 1 } });
+  await Job.incrementApplicationCount(data.jobId);
   return application;
 };

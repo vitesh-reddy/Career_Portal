@@ -21,6 +21,18 @@ interface ApplicantCardProps {
 }
 
 const ApplicantCard: React.FC<ApplicantCardProps> = ({ application, onStatusChange, getStatusColor }) => {
+  const handleStatusChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const newStatus = e.target.value;
+    const appId = application._id;
+    
+    if (!appId) {
+      console.error('Application ID is missing:', application);
+      return;
+    }
+    
+    onStatusChange(appId, newStatus);
+  };
+
   return (
     <Card className="p-6 hover:shadow-lg transition-shadow duration-200 border-l-4 border-l-green-500">
       <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
@@ -97,7 +109,7 @@ const ApplicantCard: React.FC<ApplicantCardProps> = ({ application, onStatusChan
           <div>
             <select
               value={application.status}
-              onChange={(e) => onStatusChange(application._id, e.target.value)}
+              onChange={handleStatusChange}
               className="text-sm border border-gray-300 rounded-md px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-primary"
             >
               <option value="pending">Pending</option>

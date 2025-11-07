@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Button } from '@components/ui/button';
 import { Card, CardContent } from '@components/ui/card';
 
@@ -13,11 +14,6 @@ interface Job {
   workMode?: string;
   stipend?: number;
   ctc?: string;
-  eligibility?: {
-    batch?: number;
-    cgpa?: number;
-    branches?: string[];
-  };
   registrationDeadline?: string;
 }
 
@@ -28,6 +24,8 @@ interface UserJobCardProps {
 }
 
 const UserJobCard: React.FC<UserJobCardProps> = ({ job, onApply, isApplied }) => {
+  const navigate = useNavigate();
+
   const formatDeadline = (deadline: string) => {
     const date = new Date(deadline);
     const now = new Date();
@@ -42,10 +40,10 @@ const UserJobCard: React.FC<UserJobCardProps> = ({ job, onApply, isApplied }) =>
   };
 
   return (
-    <Card className="mb-4 hover:shadow-md transition-shadow border-l-4 border-l-blue-500">
+    <Card className="mb-4 hover:shadow-md transition-shadow border-l-4 border-l-blue-500 cursor-pointer">
       <CardContent className="p-6">
         <div className="flex flex-col md:flex-row justify-between gap-4">
-          <div className="flex-1">
+          <div className="flex-1" onClick={() => navigate(`/user/jobs/${job._id}`)}>
             {/* Company Name */}
             <div className="flex items-center gap-2 mb-1">
               <i className="fas fa-building text-blue-600"></i>
@@ -58,15 +56,18 @@ const UserJobCard: React.FC<UserJobCardProps> = ({ job, onApply, isApplied }) =>
               )}
             </div>
 
-            <h3 className="text-xl font-semibold mb-2 flex items-center gap-2">
+            {/* Job Title */}
+            <h3 className="text-xl font-semibold mb-2 flex items-center gap-2 hover:text-blue-600 transition-colors">
               <i className="fas fa-briefcase text-blue-600"></i>
               {job.title}
             </h3>
+
+            {/* Brief Description */}
             <p className="text-sm text-gray-600 mb-3 line-clamp-2">{job.description}</p>
 
-            {/* Skills */}
+            {/* Skills (Top 3 only) */}
             <div className="flex flex-wrap gap-2 mb-3">
-              {job.skills?.slice(0, 5).map((skill: string, idx: number) => (
+              {job.skills?.slice(0, 3).map((skill: string, idx: number) => (
                 <span
                   key={idx}
                   className="bg-blue-50 text-blue-700 text-xs px-2 py-1 rounded-full flex items-center gap-1 border border-blue-200"
@@ -75,8 +76,8 @@ const UserJobCard: React.FC<UserJobCardProps> = ({ job, onApply, isApplied }) =>
                   {skill}
                 </span>
               ))}
-              {job.skills && job.skills.length > 5 && (
-                <span className="text-xs text-gray-500">+{job.skills.length - 5} more</span>
+              {job.skills && job.skills.length > 3 && (
+                <span className="text-xs text-gray-500">+{job.skills.length - 3} more</span>
               )}
             </div>
 
@@ -110,30 +111,6 @@ const UserJobCard: React.FC<UserJobCardProps> = ({ job, onApply, isApplied }) =>
               </div>
             )}
 
-            {/* Eligibility */}
-            {job.eligibility && (
-              <div className="text-xs text-gray-600 flex flex-wrap items-center gap-2">
-                {job.eligibility.batch && (
-                  <span className="flex items-center gap-1">
-                    <i className="fas fa-calendar-alt text-blue-600"></i>
-                    Batch: {job.eligibility.batch}
-                  </span>
-                )}
-                {job.eligibility.cgpa && (
-                  <span className="flex items-center gap-1">
-                    <i className="fas fa-chart-line text-blue-600"></i>
-                    Min CGPA: {job.eligibility.cgpa}
-                  </span>
-                )}
-                {job.eligibility.branches && job.eligibility.branches.length > 0 && (
-                  <span className="flex items-center gap-1">
-                    <i className="fas fa-graduation-cap text-blue-600"></i>
-                    Branches: {job.eligibility.branches.join(', ')}
-                  </span>
-                )}
-              </div>
-            )}
-
             {/* Deadline */}
             {job.registrationDeadline && (
               <div className="mt-2 text-xs flex items-center gap-1">
@@ -145,16 +122,26 @@ const UserJobCard: React.FC<UserJobCardProps> = ({ job, onApply, isApplied }) =>
             )}
           </div>
 
+          {/* Action Buttons */}
           <div className="flex flex-col justify-between items-end gap-2">
+            <Button
+              variant="outline"
+              onClick={() => navigate(`/user/jobs/${job._id}`)}
+              className="flex items-center gap-2 w-full md:w-auto"
+            >
+              <i className="fas fa-eye"></i>
+              View Details
+            </Button>
+            
             {isApplied ? (
-              <Button className="bg-green-100 text-green-700 border border-green-300 cursor-not-allowed flex items-center gap-2" disabled>
+              <Button className="bg-green-100 text-green-700 border border-green-300 cursor-not-allowed flex items-center gap-2 w-full md:w-auto" disabled>
                 <i className="fas fa-check-circle"></i>
                 Applied
               </Button>
             ) : (
-              <Button onClick={() => onApply(job)} className="flex items-center gap-2 shadow-md hover:shadow-lg transition-shadow">
-                <i className="fas fa-arrow-right"></i>
-                Apply Now
+              <Button onClick={(e) => { e.stopPropagation(); onApply(job); }} className="flex items-center gap-2 shadow-md hover:shadow-lg transition-shadow w-full md:w-auto">
+                <i className="fas fa-paper-plane"></i>
+                Quick Apply
               </Button>
             )}
           </div>

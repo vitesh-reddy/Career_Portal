@@ -54,13 +54,17 @@ class Job {
       paramCount++;
     }
 
-    // Search filter
+    // Search filter - using ILIKE for better exact and partial matching
     if (filters.search) {
+      const searchTerm = `%${filters.search}%`;
       query += ` AND (
-        to_tsvector('english', title || ' ' || company_name || ' ' || location || ' ' || array_to_string(skills, ' ') || ' ' || type) 
-        @@ plainto_tsquery('english', $${paramCount})
+        title ILIKE $${paramCount} OR
+        company_name ILIKE $${paramCount} OR
+        location ILIKE $${paramCount} OR
+        type ILIKE $${paramCount} OR
+        array_to_string(skills, ' ') ILIKE $${paramCount}
       )`;
-      params.push(filters.search);
+      params.push(searchTerm);
       paramCount++;
     }
 
@@ -68,7 +72,8 @@ class Job {
     const sortBy = options.sort || '-created_at';
     const sortField = sortBy.startsWith('-') ? sortBy.slice(1) : sortBy;
     const sortOrder = sortBy.startsWith('-') ? 'DESC' : 'ASC';
-    query += ` ORDER BY ${sortField} ${sortOrder}`;
+    const dbSortField = this.camelToSnake(sortField);
+    query += ` ORDER BY ${dbSortField} ${sortOrder}`;
 
     // Pagination
     if (options.limit) {
@@ -126,10 +131,12 @@ class Job {
       }
       paramCount++;
     });
+    if (fields.length === 0)
+      fields.push('updated_at = CURRENT_TIMESTAMP');
 
     values.push(id);
     
-    const query = `UPDATE jobs SET ${fields.join(', ')}, updated_at = CURRENT_TIMESTAMP 
+    const query = `UPDATE jobs SET ${fields.join(', ')}${fields[0] === 'updated_at = CURRENT_TIMESTAMP' ? '' : ', updated_at = CURRENT_TIMESTAMP'} 
                    WHERE id = $${paramCount} RETURNING *`;
     
     const result = await pool.query(query, values);
@@ -138,6 +145,14 @@ class Job {
 
   static async findByIdAndDelete(id) {
     const result = await pool.query('DELETE FROM jobs WHERE id = $1 RETURNING *', [id]);
+    return result.rows[0] ? this.formatJob(result.rows[0]) : null;
+  }
+
+  static async incrementApplicationCount(id) {
+    const result = await pool.query(
+      'UPDATE jobs SET no_of_applications = no_of_applications + 1, updated_at = CURRENT_TIMESTAMP WHERE id = $1 RETURNING *',
+      [id]
+    );
     return result.rows[0] ? this.formatJob(result.rows[0]) : null;
   }
 

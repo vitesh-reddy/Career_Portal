@@ -40,6 +40,7 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode; adminOnly?: boolean 
 import CreateEditJobPage from '@pages/admin/jobs/CreateEditJobPage';
 import ViewApplicantsPage from '@pages/admin/jobs/applicants/ViewApplicantsPage';
 import ApplyJobPage from '@pages/user/ApplyJobPage';
+import JobDetails from '@pages/user/jobs/JobDetails';
 
 const App: React.FC = () => {
   return (
@@ -98,6 +99,22 @@ const App: React.FC = () => {
               element={
                 <ProtectedRoute>
                   <UserDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/user/jobs"
+              element={
+                <ProtectedRoute>
+                  <UserDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/user/jobs/:id"
+              element={
+                <ProtectedRoute>
+                  <JobDetails />
                 </ProtectedRoute>
               }
             />
