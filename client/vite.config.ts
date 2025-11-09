@@ -21,6 +21,7 @@ export default defineConfig({
       "@api": path.resolve(__dirname, "./src/api"),
       "@utils": path.resolve(__dirname, "./src/utils"),
       "@styles": path.resolve(__dirname, "./src/styles"),
+      "@routes": path.resolve(__dirname, "./src/routes"),
     },
   },
   build: {
