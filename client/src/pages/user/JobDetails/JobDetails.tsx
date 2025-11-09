@@ -4,7 +4,6 @@ import { Button } from '@components/ui/button';
 import { Card, CardContent } from '@components/ui/card';
 import { useJob } from '@contexts/JobContext';
 import { useAuth } from '@contexts/AuthContext';
-import ApplicationForm from '@components/user/ApplicationForm';
 import UserPortalHeader from '../Dashboard/components/UserPortalHeader';
 
 interface Job {
@@ -39,7 +38,6 @@ const JobDetails: React.FC = () => {
   const { jobs, appliedJobs } = useJob();
   const { user, logout } = useAuth();
   const [job, setJob] = useState<Job | null>(null);
-  const [showApplicationForm, setShowApplicationForm] = useState(false);
 
   useEffect(() => {
     const foundJob = jobs.find((j: Job) => j._id === id);
@@ -80,11 +78,9 @@ const JobDetails: React.FC = () => {
   };
 
   const handleApply = () => {
-    setShowApplicationForm(true);
-  };
-
-  const handleCloseForm = () => {
-    setShowApplicationForm(false);
+    if (job) {
+      navigate(`/jobs/${job._id}/apply`);
+    }
   };
 
   return (
@@ -331,11 +327,6 @@ const JobDetails: React.FC = () => {
           </div>
         </CardContent>
       </Card>
-
-      {/* Application Form Modal */}
-      {showApplicationForm && (
-        <ApplicationForm job={job} onClose={handleCloseForm} />
-      )}
         </div>
       </main>
     </div>

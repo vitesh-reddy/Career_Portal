@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useJob } from '@contexts/JobContext';
 import { Button } from '@components/ui/button';
 import { Card } from '@components/ui/card';
-import toast from 'react-hot-toast';
+import { toast } from 'sonner';
 import axiosInstance from '@api/axiosInstance';
 import ConfirmationDialog from './components/ConfirmationDialog';
 import ApplicationFormFields from './components/ApplicationFormFields';
@@ -18,7 +18,7 @@ const ApplyJobPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [showConfirmation, setShowConfirmation] = useState(false);
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errors, _] = useState<Record<string, string>>({});
   
   const [formData, setFormData] = useState({
     fullname: '',
@@ -47,9 +47,11 @@ const ApplyJobPage: React.FC = () => {
       const fetchJob = async () => {
         try {
           setLoading(true);
-          const response = await axiosInstance.get(`/jobs/all?jobId=${jobId}`);
-          if (response.data.success && response.data.data.length > 0) {
-            setJob(response.data.data[0]);
+          setJob(null); 
+          const response = await axiosInstance.get(`/jobs/${jobId}`);
+          
+          if (response.data.success && response.data.data?.job) {
+            setJob(response.data.data.job);
           } else {
             toast.error('Job not found');
             navigate('/jobs');
@@ -281,9 +283,9 @@ const ApplyJobPage: React.FC = () => {
       </div>
 
       {/* Confirmation Dialog */}
-      {showConfirmation && (
+      {showConfirmation && job?.registrationLink && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <Card className="max-w-md w-full">
+          <Card className="max-w-xl w-full">
             <ConfirmationDialog
               registrationLink={job.registrationLink}
               isSubmitting={submitting}

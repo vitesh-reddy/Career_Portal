@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useJob } from '@contexts/JobContext';
 import { Button } from '@components/ui/button';
-import toast from 'react-hot-toast';
+import { toast } from 'sonner';
 import axiosInstance from '@api/axiosInstance';
 import JobInfoHeader from './components/JobInfoHeader';
 import ApplicantCard from './components/ApplicantCard';

@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import axiosInstance from '@api/axiosInstance';
-import toast from 'react-hot-toast';
+import { toast } from 'sonner';
 
 interface User {
   _id: string;

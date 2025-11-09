@@ -17,7 +17,7 @@ const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
 }) => {
   return (
     <div className="space-y-6">
-      <div className="text-center py-8">
+      <div className="text-center p-8">
         <div className="mb-4">
           <div className="mx-auto w-16 h-16 bg-muted rounded-full flex items-center justify-center border border-border">
             <ExternalLink className="w-8 h-8 text-primary" />

@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useJob } from '@contexts/JobContext';
 import UserJobCard from './components/UserJobCard';
 import JobSearchBar from './components/JobSearchBar';
 import EmptyJobList from './components/EmptyJobList';
 import LoadMoreButton from './components/LoadMoreButton';
-import ApplicationForm from '@components/user/ApplicationForm';
 
 interface Job {
   _id: string;
@@ -30,9 +30,9 @@ interface Job {
 }
 
 const JobListings: React.FC = () => {
+  const navigate = useNavigate();
   const { jobs, hasMoreJobs, isLoadingJobs, fetchJobs, appliedJobs } = useJob();
   const [currentPage, setCurrentPage] = useState(1);
-  const [selectedJob, setSelectedJob] = useState<Job | null>(null);
 
   const handleSearch = (query: string) => {
     setCurrentPage(1);
@@ -46,11 +46,7 @@ const JobListings: React.FC = () => {
   };
 
   const handleApply = (job: Job) => {
-    setSelectedJob(job);
-  };
-
-  const handleCloseForm = () => {
-    setSelectedJob(null);
+    navigate(`/jobs/${job._id}/apply`);
   };
 
   const isJobApplied = (jobId: string) => {
@@ -82,11 +78,6 @@ const JobListings: React.FC = () => {
           </>
         )}
       </div>
-
-      {/* Application Form Modal */}
-      {selectedJob && (
-        <ApplicationForm job={selectedJob} onClose={handleCloseForm} />
-      )}
     </>
   );
 };

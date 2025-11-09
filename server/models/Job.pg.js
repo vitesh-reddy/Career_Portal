@@ -3,7 +3,7 @@ import pool from '../config/postgres.js';
 class Job {
   static async create(jobData) {
     const {
-      companyName, companyWebsite, companyLinkedIn,
+      companyName, companyWebsite, companyLinkedin,
       title, description, skills,
       location, workMode, type,
       stipend, ctc, bond,
@@ -24,7 +24,7 @@ class Job {
       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
       RETURNING *`,
       [
-        companyName, companyWebsite, companyLinkedIn,
+        companyName, companyWebsite, companyLinkedin,
         title, description, skills || [],
         location, workMode || 'Onsite', type || 'SLP+FTE',
         stipend, ctc, bond || 'NA',
@@ -165,7 +165,7 @@ class Job {
       id: job.id,
       companyName: job.company_name,
       companyWebsite: job.company_website,
-      companyLinkedIn: job.company_linkedin,
+      companyLinkedin: job.company_linkedin, // Changed to lowercase 'i' to match DB column
       title: job.title,
       description: job.description,
       skills: job.skills,

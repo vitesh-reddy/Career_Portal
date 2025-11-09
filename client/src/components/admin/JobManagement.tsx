@@ -6,7 +6,7 @@ import { Textarea } from '@components/ui/textarea';
 import { Label } from '@components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@components/ui/table';
 import { PlusCircle, Edit3, Trash2, Save, X, Users, ToggleRight, ToggleLeft, RefreshCcw, ArrowLeft, ArrowRight, Building2, ExternalLink} from 'lucide-react';
-import toast from 'react-hot-toast';
+import { toast } from 'sonner';
 import { useJob } from '@contexts/JobContext';
 import { ThreeDot } from 'react-loading-indicators';
 

@@ -1,11 +1,10 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-// import { Toaster } from 'sonner';
-import { Toaster } from 'react-hot-toast';
+import ToastProvider from '@components/ui/ToastProvider';
 import { AuthProvider, useAuth } from '@contexts/AuthContext';
 import { JobProvider } from '@contexts/JobContext';
 import LoginPage from '@pages/auth/Login/LoginPage';
-import AdminDashboard from '@pages/admin/Dashboard/Dashboard';
+import AdminDashboard from '@pages/admin/dashboard/Dashboard';
 import UserDashboard from '@pages/user/Dashboard/UserDashboard';
 import '@styles/globals.css';
 
@@ -47,7 +46,7 @@ const App: React.FC = () => {
     <BrowserRouter>
       <AuthProvider>
         <JobProvider>
-          <Toaster />
+          <ToastProvider />
           <Routes>
             <Route path="/login" element={<LoginPage />} />
             

@@ -5,7 +5,7 @@ import { Label } from '@components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@components/ui/card';
 import { X, ExternalLink } from 'lucide-react';
 import { useJob } from '@contexts/JobContext';
-import toast from 'react-hot-toast';
+import { toast } from 'sonner';
 
 interface ApplicationFormProps {
   job: any;

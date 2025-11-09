@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useJob } from '@contexts/JobContext';
 import { Button } from '@components/ui/button';
 import { Card } from '@components/ui/card';
-import toast from 'react-hot-toast';
+import { toast } from 'sonner';
 import axiosInstance from '@api/axiosInstance';
 import BasicInfoSection from './components/BasicInfoSection';
 import SkillsSection from './components/SkillsSection';
@@ -136,7 +136,7 @@ const CreateEditJobPage: React.FC = () => {
       const jobData: any = {
         companyName: formData.companyName?.trim(),
         companyWebsite: formData.companyWebsite?.trim() || undefined,
-        companyLinkedIn: formData.companyLinkedIn?.trim() || undefined,
+        companyLinkedin: formData.companyLinkedIn?.trim() || undefined, // Changed to match DB column
         title: formData.title?.trim(),
         description: formData.description?.trim(),
         skills: formData.skills,

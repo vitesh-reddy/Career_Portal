@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useCallback, useRef, ReactNode } from 'react';
 import axiosInstance from '@api/axiosInstance';
-import toast from 'react-hot-toast';
+import { toast } from 'sonner';
 
 interface Job {
   _id: string;
