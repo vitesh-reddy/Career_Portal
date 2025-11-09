@@ -21,6 +21,7 @@
       "@components/*": ["./src/components/*"],
       "@pages/*": ["./src/pages/*"],
       "@contexts/*": ["./src/contexts/*"],
+      "@routes/*": ["./src/routes/*"],
       "@api/*": ["./src/api/*"],
       "@utils/*": ["./src/utils/*"],
       "@styles/*": ["./src/styles/*"]
