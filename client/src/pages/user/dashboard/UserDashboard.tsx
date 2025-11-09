@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@contexts/AuthContext';
 import { useJob } from '@contexts/JobContext';
 import UserPortalHeader from './components/UserPortalHeader';
-import JobListings from '../jobs/JobListings';
+import JobListings from '../JobListings/JobListings';
 
 const UserDashboard: React.FC = () => {
   const navigate = useNavigate();
@@ -11,7 +11,7 @@ const UserDashboard: React.FC = () => {
   const { fetchJobs } = useJob();
 
   useEffect(() => {
-    fetchJobs(1, '', false, false); // Initial load, don't append
+    fetchJobs(1, '', false, false);
   }, [fetchJobs]);
 
   const handleLogout = async () => {

@@ -129,59 +129,61 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ job, onClose }) => {
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <Card className="w-full max-w-2xl max-h-[90vh] overflow-y-auto">
         <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle>Apply for {job.title}</CardTitle>
+          <CardTitle>{showConfirmDialog ? 'Confirm Application' : `Apply for ${job.title}`}</CardTitle>
           <Button variant="ghost" size="icon" onClick={onClose}>
             <X className="w-4 h-4" />
           </Button>
         </CardHeader>
         <CardContent>
-          {/* Job Details Summary */}
-          <div className="mb-6 p-4 bg-muted/30 rounded-lg">
-            <p className="text-sm text-muted-foreground mb-2">{job.description}</p>
-            <div className="flex gap-4 text-sm">
-              <span className="bg-primary/10 text-primary px-2 py-1 rounded">
-                {job.location}
-              </span>
-              <span className="bg-primary/10 text-primary px-2 py-1 rounded">{job.type}</span>
-            </div>
-            {job.skills && job.skills.length > 0 && (
-              <div className="flex flex-wrap gap-2 mt-2">
-                {job.skills.map((skill: string, idx: number) => (
-                  <span
-                    key={idx}
-                    className="bg-primary/5 border border-primary/20 text-primary text-xs px-2 py-1 rounded"
-                  >
-                    {skill}
+          {!showConfirmDialog && (
+            <>
+              {/* Job Details Summary */}
+              <div className="mb-6 p-4 bg-muted/30 rounded-lg">
+                <p className="text-sm text-muted-foreground mb-2">{job.description}</p>
+                <div className="flex gap-4 text-sm">
+                  <span className="bg-primary/10 text-primary px-2 py-1 rounded">
+                    {job.location}
                   </span>
-                ))}
+                  <span className="bg-primary/10 text-primary px-2 py-1 rounded">{job.type}</span>
+                </div>
+                {job.skills && job.skills.length > 0 && (
+                  <div className="flex flex-wrap gap-2 mt-2">
+                    {job.skills.map((skill: string, idx: number) => (
+                      <span
+                        key={idx}
+                        className="bg-primary/5 border border-primary/20 text-primary text-xs px-2 py-1 rounded"
+                      >
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                {job.requirements && (
+                  <p className="text-sm mt-3">
+                    <span className="font-semibold">Requirements:</span> {job.requirements}
+                  </p>
+                )}
               </div>
-            )}
-            {job.requirements && (
-              <p className="text-sm mt-3">
-                <span className="font-semibold">Requirements:</span> {job.requirements}
-              </p>
-            )}
-          </div>
+            </>
+          )}
 
           {/* Application Form */}
           {showConfirmDialog ? (
             <div className="space-y-6">
               <div className="text-center py-8">
                 <div className="mb-4">
-                  <div className="mx-auto w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center">
-                    <ExternalLink className="w-8 h-8 text-blue-600" />
+                  <div className="mx-auto w-16 h-16 bg-muted rounded-full flex items-center justify-center border border-border">
+                    <ExternalLink className="w-8 h-8 text-primary" />
                   </div>
                 </div>
-                <h3 className="text-xl font-semibold mb-2">Did you complete your application?</h3>
+                <h3 className="text-xl font-semibold mb-2 text-foreground">Did you complete your application?</h3>
                 <p className="text-muted-foreground mb-6">
-                  The company's application page should have opened in a new tab. Please confirm
-                  after you've completed your application on their website.
+                  Please confirm after you've completed your application on the company's website.
                 </p>
-                <div className="bg-blue-50 border border-blue-200 p-4 rounded-lg mb-6">
-                  <p className="text-sm font-medium mb-2">Company Application Link:</p>
-                  <p className="text-xs text-muted-foreground break-all mb-3">
-                    {job.registrationLink}
-                  </p>
+                
+                <div className="bg-muted border border-border p-4 rounded-lg mb-6">
+                  <p className="text-sm font-medium mb-2 text-foreground">Company Application Link:</p>
+                  <p className="text-xs text-muted-foreground break-all mb-3">{job.registrationLink}</p>
                   <Button
                     variant="outline"
                     size="sm"
@@ -189,15 +191,17 @@ const ApplicationForm: React.FC<ApplicationFormProps> = ({ job, onClose }) => {
                     className="flex items-center gap-2 mx-auto"
                   >
                     <ExternalLink className="w-3 h-3" />
-                    Open Link Again
+                    Open Company Portal Again
                   </Button>
                 </div>
-                <div className="bg-amber-50 border border-amber-200 p-3 rounded-lg mb-6">
-                  <p className="text-xs text-amber-800">
-                    ⚠️ <strong>Important:</strong> Click "Yes, I Applied" only after you've
+
+                <div className="bg-accent/20 border-l-4 border-destructive p-4 rounded-r-lg mb-6">
+                  <p className="text-sm text-foreground">
+                    <strong>⚠️ Important:</strong> Click "Yes, I Applied" only after you've
                     successfully submitted your application on the company's website.
                   </p>
                 </div>
+
                 <div className="flex gap-3 justify-center">
                   <Button variant="outline" onClick={handleCancelConfirm} disabled={isSubmitting}>
                     No, I'll Apply Later

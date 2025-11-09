@@ -4,9 +4,9 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider, useAuth } from '@contexts/AuthContext';
 import { JobProvider } from '@contexts/JobContext';
-import LoginPage from '@pages/auth/LoginPage';
-import AdminDashboard from '@pages/admin/dashboard/Dashboard';
-import UserDashboard from '@pages/user/dashboard/UserDashboard';
+import LoginPage from '@pages/auth/Login/LoginPage';
+import AdminDashboard from '@pages/admin/Dashboard/Dashboard';
+import UserDashboard from '@pages/user/Dashboard/UserDashboard';
 import '@styles/globals.css';
 
 const ProtectedRoute: React.FC<{ children: React.ReactNode; adminOnly?: boolean }> = ({
@@ -37,10 +37,10 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode; adminOnly?: boolean 
 };
 
 // Import new pages
-import CreateEditJobPage from '@pages/admin/jobs/CreateEditJobPage';
-import ViewApplicantsPage from '@pages/admin/jobs/applicants/ViewApplicantsPage';
-import ApplyJobPage from '@pages/user/ApplyJobPage';
-import JobDetails from '@pages/user/jobs/JobDetails';
+import CreateEditJobPage from '@pages/admin/CreateEditJob/CreateEditJobPage';
+import ViewApplicantsPage from '@pages/admin/ViewApplicants/ViewApplicantsPage';
+import ApplyJobPage from '@pages/user/ApplyJob/ApplyJobPage';
+import JobDetails from '@pages/user/JobDetails/JobDetails';
 
 const App: React.FC = () => {
   return (

@@ -4,7 +4,7 @@ import UserJobCard from './components/UserJobCard';
 import JobSearchBar from './components/JobSearchBar';
 import EmptyJobList from './components/EmptyJobList';
 import LoadMoreButton from './components/LoadMoreButton';
-import ApplicationForm from '../application/ApplicationForm';
+import ApplicationForm from '@components/user/ApplicationForm';
 
 interface Job {
   _id: string;

@@ -2,11 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useJob } from '@contexts/JobContext';
 import { Button } from '@components/ui/button';
-import { Input } from '@components/ui/input';
-import { Label } from '@components/ui/label';
 import { Card } from '@components/ui/card';
 import toast from 'react-hot-toast';
 import axiosInstance from '@api/axiosInstance';
+import ConfirmationDialog from './components/ConfirmationDialog';
+import ApplicationFormFields from './components/ApplicationFormFields';
+import EligibilityWarning from './components/EligibilityWarning';
 
 const ApplyJobPage: React.FC = () => {
   const navigate = useNavigate();
@@ -17,6 +18,7 @@ const ApplyJobPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [showConfirmation, setShowConfirmation] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
   
   const [formData, setFormData] = useState({
     fullname: '',
@@ -177,52 +179,53 @@ const ApplyJobPage: React.FC = () => {
   }
 
   return (
-    <div className="max-w-3xl mx-auto py-8 px-4">
-      <Button variant="ghost" onClick={() => navigate('/jobs')} className="mb-6 hover:bg-gray-100">
-        <i className="fas fa-arrow-left mr-2"></i>
-        Back to Jobs
-      </Button>
+    <>
+      <div className="max-w-3xl mx-auto py-8 px-4">
+        <Button variant="ghost" onClick={() => navigate('/jobs')} className="mb-6 hover:bg-gray-100">
+          <i className="fas fa-arrow-left mr-2"></i>
+          Back to Jobs
+        </Button>
 
-      {/* Job Info */}
-      <Card className="p-6 mb-6 shadow-md border-l-4 border-l-blue-600">
+        {/* Job Info */}
+        <Card className="p-6 mb-6 shadow-md border-l-4 border-l-primary">
         <div className="flex items-start gap-3 mb-3">
-          <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
-            <i className="fas fa-briefcase text-2xl text-blue-600"></i>
+          <div className="w-12 h-12 bg-muted rounded-lg flex items-center justify-center flex-shrink-0 border border-border">
+            <i className="fas fa-briefcase text-2xl text-primary"></i>
           </div>
           <div className="flex-1">
-            <h1 className="text-2xl font-bold text-gray-800">{job.title}</h1>
-            <p className="text-gray-600 mt-1 flex items-center gap-1">
-              <i className="fas fa-building text-sm text-gray-400"></i>
+            <h1 className="text-2xl font-bold text-foreground">{job.title}</h1>
+            <p className="text-muted-foreground mt-1 flex items-center gap-1">
+              <i className="fas fa-building text-sm"></i>
               {job.companyName}
             </p>
           </div>
         </div>
         <div className="flex flex-wrap gap-2 mt-4">
-          <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
+          <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-muted text-foreground border border-border">
             <i className="fas fa-map-marker-alt"></i>
             {job.location}
           </span>
-          <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-purple-50 text-purple-700 border border-purple-200">
+          <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-muted text-foreground border border-border">
             <i className="fas fa-laptop-house"></i>
             {job.workMode || 'Onsite'}
           </span>
           {job.stipend && (
-            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-green-50 text-green-700 border border-green-200">
+            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-accent/30 text-foreground border border-border">
               <i className="fas fa-rupee-sign"></i>
               ₹{job.stipend}/month
             </span>
           )}
           {job.ctc && (
-            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-green-50 text-green-700 border border-green-200">
+            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-accent/30 text-foreground border border-border">
               <i className="fas fa-money-bill-wave"></i>
               {job.ctc}
             </span>
           )}
         </div>
         {job.eligibility?.cgpa && (
-          <div className="mt-4 p-4 bg-amber-50 border-l-4 border-amber-500 rounded-r-lg">
-            <p className="text-sm text-amber-800 flex items-center gap-2">
-              <i className="fas fa-exclamation-triangle text-amber-600"></i>
+          <div className="mt-4 p-4 bg-accent/20 border-l-4 border-destructive rounded-r-lg">
+            <p className="text-sm text-foreground flex items-center gap-2">
+              <i className="fas fa-exclamation-triangle text-destructive"></i>
               <span><strong>Eligibility:</strong> Minimum CGPA Required: {job.eligibility.cgpa}</span>
             </p>
           </div>
@@ -231,146 +234,66 @@ const ApplyJobPage: React.FC = () => {
 
       {/* Application Form */}
       <Card className="p-8">
-        <h2 className="text-xl font-bold mb-6">Application Form</h2>
+        <h2 className="text-xl font-bold mb-6 text-foreground">Application Form</h2>
         
-        <div className="space-y-4">
-          <div>
-            <Label htmlFor="fullname">Full Name *</Label>
-            <Input
-              id="fullname"
-              name="fullname"
-              value={formData.fullname}
-              onChange={handleChange}
-              required
+        <ApplicationFormFields
+          formData={formData}
+          errors={errors}
+          onChange={handleChange}
+        />
+
+        {formData.cgpa && job.eligibility?.cgpa && (
+          <div className="mt-4">
+            <EligibilityWarning
+              jobEligibilityCgpa={job.eligibility.cgpa}
+              userCgpa={formData.cgpa}
             />
           </div>
+        )}
 
-          <div>
-            <Label htmlFor="email">Email *</Label>
-            <Input
-              id="email"
-              name="email"
-              type="email"
-              value={formData.email}
-              onChange={handleChange}
-              required
-            />
+        {job.registrationLink && (
+          <div className="mt-6 p-4 bg-muted border-l-4 border-l-primary rounded-r-lg">
+            <p className="text-sm text-foreground mb-0 flex items-center">
+              <i className="fas fa-info-circle mr-2 text-primary"></i>
+              <span>After filling this form, you will be redirected to the company's application portal to complete your application.</span>
+            </p>
           </div>
+        )}
 
-          <div>
-            <Label htmlFor="phone">Phone Number *</Label>
-            <Input
-              id="phone"
-              name="phone"
-              placeholder="10-digit number"
-              value={formData.phone}
-              onChange={handleChange}
-              required
-            />
-          </div>
-
-          <div>
-            <Label htmlFor="cgpa">CGPA *</Label>
-            <Input
-              id="cgpa"
-              name="cgpa"
-              type="number"
-              step="0.01"
-              min="0"
-              max="10"
-              placeholder="e.g., 8.5"
-              value={formData.cgpa}
-              onChange={handleChange}
-              className={
-                formData.cgpa
-                  ? isEligible()
-                    ? 'border-green-500 focus:ring-green-500'
-                    : 'border-red-500 focus:ring-red-500'
-                  : ''
-              }
-              required
-            />
-            {formData.cgpa && !isEligible() && (
-              <p className="text-sm text-red-600 mt-1">
-                Your CGPA does not meet the minimum requirement of {job.eligibility.cgpa}
-              </p>
-            )}
-            {formData.cgpa && isEligible() && job.eligibility?.cgpa && (
-              <p className="text-sm text-green-600 mt-1">✓ Meets eligibility criteria</p>
-            )}
-          </div>
-
-          <div>
-            <Label htmlFor="profileUrl">Profile/Portfolio URL *</Label>
-            <Input
-              id="profileUrl"
-              name="profileUrl"
-              type="url"
-              placeholder="LinkedIn, GitHub, or Portfolio link"
-              value={formData.profileUrl}
-              onChange={handleChange}
-              required
-            />
-          </div>
-
-          {job.registrationLink && (
-            <div className="mt-6 p-4 bg-blue-50 border-l-4 border-l-blue-500 rounded-lg shadow-sm">
-              <p className="text-sm text-blue-800 mb-0 flex items-center">
-                <i className="fas fa-info-circle mr-2 text-blue-600"></i>
-                <span>After filling this form, you will be redirected to the company's application portal to complete your application.</span>
-              </p>
-            </div>
+        <Button
+          onClick={handleContinueToCompany}
+          disabled={!isEligible() || submitting}
+          className="w-full mt-6 shadow-md hover:shadow-lg transition-shadow"
+        >
+          {job.registrationLink ? (
+            <>
+              <i className="fas fa-external-link-alt mr-2"></i>
+              Continue to Company Portal
+            </>
+          ) : (
+            <>
+              <i className="fas fa-paper-plane mr-2"></i>
+              Submit Application
+            </>
           )}
-
-          <Button
-            onClick={handleContinueToCompany}
-            disabled={!isEligible() || submitting}
-            className="w-full mt-6 shadow-md hover:shadow-lg transition-shadow"
-          >
-            {job.registrationLink ? (
-              <>
-                <i className="fas fa-external-link-alt mr-2"></i>
-                Continue to Company Portal
-              </>
-            ) : (
-              <>
-                <i className="fas fa-paper-plane mr-2"></i>
-                Submit Application
-              </>
-            )}
-          </Button>
-        </div>
+        </Button>
       </Card>
+      </div>
 
       {/* Confirmation Dialog */}
       {showConfirmation && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <Card className="p-8 max-w-md mx-4">
-            <h3 className="text-xl font-bold mb-4">Confirm Application</h3>
-            <p className="text-gray-600 mb-6">
-              Did you complete your application on the company's portal?
-            </p>
-            <div className="flex gap-3">
-              <Button
-                onClick={handleConfirmApplication}
-                disabled={submitting}
-                className="flex-1"
-              >
-                {submitting ? 'Submitting...' : 'Yes, I Applied'}
-              </Button>
-              <Button
-                variant="outline"
-                onClick={() => setShowConfirmation(false)}
-                disabled={submitting}
-                className="flex-1"
-              >
-                No, I'll Apply Later
-              </Button>
-            </div>
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <Card className="max-w-md w-full">
+            <ConfirmationDialog
+              registrationLink={job.registrationLink}
+              isSubmitting={submitting}
+              onConfirm={handleConfirmApplication}
+              onCancel={() => setShowConfirmation(false)}
+            />
           </Card>
         </div>
       )}
-    </div>
+    </>
   );
 };
 

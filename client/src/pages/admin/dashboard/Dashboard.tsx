@@ -1,8 +1,8 @@
 import React from 'react';
 import DashboardHeader from './components/DashboardHeader';
-import JobListPage from '../JobListPage';
+import JobListPage from '../JobList/JobListPage';
 
-const AdminDashboard: React.FC = () => {
+const Dashboard: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50">
       <DashboardHeader />
@@ -15,4 +15,4 @@ const AdminDashboard: React.FC = () => {
   );
 };
 
-export default AdminDashboard;
+export default Dashboard;
