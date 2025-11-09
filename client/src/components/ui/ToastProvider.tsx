@@ -1,7 +1,6 @@
 import React from 'react';
 import { Toaster } from 'sonner';
 import type { CSSProperties } from 'react';
-import '../../styles/toast.css';
 
 const ToastProvider: React.FC = () => {
   const baseStyle: CSSProperties = {
