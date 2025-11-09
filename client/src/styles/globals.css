@@ -2,28 +2,27 @@
 
 @theme {
   /* ---- Core Palette ---- */
-  --color-primary: #4b6475; /* Steel blue – reserved, professional */
-  --color-primary-foreground: #f9fafb;
+  --color-primary: #c2684d; /* Clay terracotta */
+  --color-primary-foreground: #fffdfb;
 
-  --color-secondary: #8b7e74; /* Sandstone gray – neutral warmth */
-  --color-secondary-foreground: #fdfdfc;
+  --color-secondary: #6e9187; /* Seafoam slate */
+  --color-secondary-foreground: #fdfdfd;
 
-  --color-accent: #5f7b84; /* Muted slate teal – complements steel blue */
-  --color-accent-foreground: #5f5b54;
+  --color-accent: #e0b58b; /* Warm beige accent */
+  --color-accent-foreground: #3d2d22;
 
-  --color-destructive: #b13a32; /* Warm clay red – serious, not harsh */
+  --color-destructive: #a9403b; /* Burnt red */
   --color-destructive-foreground: #fff;
 
-  /* ---- Base Surface ---- */
-  --color-background: #f5f7f8; /* Cool soft gray-blue – clean, pairs naturally with steel blue */
-  --color-foreground: #232528; /* Deep charcoal text */  
-  
-  --color-border: #c7c4bc; /* Subtle warm-gray borders */
-  --color-input: #e1dfdb; /* Light neutral inputs */
-  --color-ring: #4b6475; /* Matches steel blue primary */
-  
-  --color-muted: #e2e6e8;      /* Subtle blue-gray for cards, tags, and borders */
-  --color-muted-foreground: #626567; /* Muted text */
+  --color-background: #f8f6f2;
+  --color-foreground: #2d2c29;
+
+  --color-border: #d9d1c9;
+  --color-input: #ebe4dc;
+  --color-ring: #c2684d;
+
+  --color-muted: #eee8e2;
+  --color-muted-foreground: #605850;
 
   /* ---- Radii ---- */
   --radius-lg: 0.75rem;
