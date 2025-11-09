@@ -209,14 +209,14 @@ const JobDetails: React.FC = () => {
           {job.skills && job.skills.length > 0 && (
             <div className="mb-6">
               <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
-                <i className="fas fa-code text-secondary"></i>
+                <i className="fas fa-code text-primary"></i>
                 Skills Required
               </h3>
               <div className="flex flex-wrap gap-2">
                 {job.skills.map((skill: string, idx: number) => (
                   <span
                     key={idx}
-                    className="bg-secondary/10 text-secondary-foreground px-3 py-1 rounded-full border border-secondary/30"
+                    className="bg-accent/10 text-accent-foreground px-3 py-1 rounded-full border border-secondary/30"
                   >
                     {skill}
                   </span>
