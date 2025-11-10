@@ -65,12 +65,10 @@ app.use(rateLimit({
 app.use(cookieParser());
 
 // CORS setup
-// app.use(cors({
-//   origin: CLIENT_URL,
-//   credentials: true,
-// }));
-
-app.use(cors());
+app.use(cors({
+  origin: CLIENT_URL,
+  credentials: true,
+}));
 
 // Logging
 app.use(morgan("tiny"));
