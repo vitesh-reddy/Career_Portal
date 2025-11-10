@@ -13,7 +13,10 @@ if (!process.env.POSTGRES_URI) {
 // Create Pool
 const pool = new Pool({
   connectionString: process.env.POSTGRES_URI,
-  ssl: process.env.NODE_ENV === "production" ? { rejectUnauthorized: false } : false,
+  ssl: {
+    require: true,
+    rejectUnauthorized: false,
+  },
 });
 
 // Event listeners
