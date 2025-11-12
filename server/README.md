@@ -1,213 +1,104 @@
-# Career Portal - Backend Server
+# Career Portal — Server (Backend API)
 
-Backend API for the Career Portal application. Provides REST APIs for job management, applications, and admin authentication.
+Node.js/Express backend for the Career Portal. Provides authentication, job management, and application handling with PostgreSQL.
 
-## Features
+## Tech stack
 
-- ✅ **Admin Authentication** - JWT-based secure login
-- ✅ **Job Management** - CRUD operations for job postings
-- ✅ **Application Handling** - Submit and manage job applications
-- ✅ **Security** - Helmet, XSS protection, rate limiting
-- ✅ **PostgreSQL** - Persistent data storage with relational database
-- ✅ **RESTful API** - Clean and documented endpoints
+- Node.js + Express
+- PostgreSQL (`pg`)
+- Authentication with JWT
+- Security: Helmet, CORS, express-rate-limit, XSS protection
+- Validation with Zod
+- Environment config with dotenv
+- Logging with morgan
 
-## Tech Stack
-
-- **Runtime**: Node.js
-- **Framework**: Express.js
-- **Database**: PostgreSQL with pg driver
-- **Authentication**: JWT with HTTP-only cookies
-- **Security**: Helmet, XSS sanitization, Rate limiting
-- **Validation**: Zod
-
-## Getting Started
-
-### Prerequisites
-
-- Node.js (v18 or higher)
-- PostgreSQL (v12 or higher)
-
-### Installation
-
-```bash
-# Install dependencies
-npm install
-
-# Create .env file
-cp .env.example .env
-
-# Edit .env with your configuration
-# Update POSTGRES_URI, JWT_SECRET, CLIENT_URL
-
-# Setup database tables
-node scripts/setupDatabase.js
-```
-
-### Environment Variables
-
-Create a `.env` file with the following:
-
-```env
-PORT=3000
-NODE_ENV=development
-POSTGRES_URI=postgresql://username:password@localhost:5432/career_portal
-JWT_SECRET=your-super-secret-jwt-key
-CLIENT_URL=http://localhost:5175
-```
-
-### Running the Server
-
-```bash
-# Development mode with auto-reload
-npm run dev
-
-# Production mode
-npm start
-```
-
-Server will run at `http://localhost:3000`
-
-## API Endpoints
-
-### Public Routes
-
-#### Jobs
-- `GET /api/jobs` - Get all active jobs (with pagination & search)
-- `GET /api/jobs/:id` - Get job by ID
-
-#### Applications
-- `POST /api/applications` - Submit a job application
-
-### Admin Routes (Protected)
-
-#### Authentication
-- `POST /api/admin/login` - Admin login
-- `GET /api/admin/logout` - Admin logout
-- `GET /api/admin/me` - Get admin profile
-- `POST /api/admin/create-admin` - Create admin account (initial setup)
-
-#### Job Management
-- `GET /api/admin/jobs` - Get all jobs (admin view)
-- `GET /api/admin/jobs/:id` - Get job by ID
-- `POST /api/admin/jobs` - Create new job
-- `PATCH /api/admin/jobs/:id` - Update job
-- `DELETE /api/admin/jobs/:id` - Delete job
-- `PATCH /api/admin/jobs/:id/toggle-status` - Toggle job status
-- `GET /api/admin/jobs/active-count` - Get active job count
-- `GET /api/admin/jobs/applicants-count/:id` - Get applicants count for job
-
-#### Application Management
-- `GET /api/admin/applications/:jobId` - Get applications by job ID
-- `GET /api/admin/applications/view/:id` - Get application by ID
-- `PATCH /api/admin/applications/:id/status` - Update application status
-
-### Health Check
-- `GET /health` - Server health check
-
-## Project Structure
+## Project structure
 
 ```
 server/
-├── config/
-│   ├── postgres.js           # PostgreSQL connection
-│   └── schema.sql            # Database schema
-├── controllers/
-│   └── adminController.js    # Admin auth controllers
-├── middleware/
-│   └── authMiddleware.js     # Auth & validation middleware
-├── models/
-│   ├── Admin.js              # Admin model (PostgreSQL)
-│   ├── Job.js                # Job model (PostgreSQL)
-│   └── Application.js        # Application model (PostgreSQL)
-├── routes/
-│   ├── adminRoutes.js        # Admin & protected routes
-│   ├── jobRoutes.js          # Public job routes
-│   └── applicationRoutes.js  # Application routes
-├── services/
-│   ├── jobServices.js        # Job business logic
-│   └── applicationServices.js # Application business logic
-├── scripts/
-│   └── setupDatabase.js      # Database setup script
-├── seed/
-│   ├── seedJobs.js           # Job seeding
-│   └── seedApplications.js   # Application seeding
-├── .env.example              # Environment template
-├── .gitignore
-├── package.json
-├── README.md
-└── server.js                 # Entry point
+  config/             # Database connection, schema
+  controllers/        # Request handlers (admin, jobs, applications)
+  middleware/         # Auth, security middleware
+  models/             # Query layers and data models
+  routes/             # Express routers
+  scripts/            # Setup helpers (e.g., setupDatabase)
+  seed/               # Seeders (jobs, applications)
+  services/           # Business logic services
+  server.js           # App entrypoint
+  API_DOCUMENTATION.md
 ```
 
-## Initial Setup
+See [API_DOCUMENTATION.md](./API_DOCUMENTATION.mdAPI_DOCUMENTATION.md) for route details and payloads.
 
-### Create Admin Account
+## Environment variables
 
-After starting the server, create an admin account:
+Create `server/.env` from [server/.env.example](./.env.example) and set the values for your environment:
 
-```bash
-POST http://localhost:3000/api/admin/create-admin
-Content-Type: application/json
+```
+PORT=3000
+NODE_ENV=development
 
-{
-  "name": "Admin",
-  "email": "admin@careerportal.com",
-  "password": "Admin@123"
-}
+# PostgreSQL connection (local or Aurora/RDS)
+POSTGRES_URI=postgresql://postgres:password@localhost:5432/career_portal
+
+# JWT secret for auth tokens
+JWT_SECRET=your-super-secret-jwt-key-change-this-in-production
+
+# Frontend origin for CORS
+CLIENT_URL=http://localhost:5175
+
+# Initial admin (optional bootstrap)
+ADMIN_EMAIL=admin@careerportal.com
+ADMIN_PASSWORD=Admin@123
 ```
 
-## Security Features
+For production on AWS, prefer storing secrets in AWS Secrets Manager or SSM Parameter Store.
 
-- **Helmet**: Sets security headers
-- **CORS**: Configured for frontend origin
-- **XSS Protection**: Sanitizes user input
-- **Rate Limiting**: 100 requests per 15 minutes
-- **JWT**: Secure authentication with HTTP-only cookies
-- **Password Hashing**: Bcrypt with salt rounds
+## Scripts
 
-## Development
+- `npm start` — start the server
+- `npm run dev` — start with nodemon (development)
+- `npm run setup-db` — run `scripts/setupDatabase.js` to create tables
+- `npm run init-db` — run `initDb.js` for initial admin bootstrap
 
-```bash
-# Install nodemon for auto-reload
-npm install -D nodemon
+Optional seed data (run manually):
 
-# Run in development mode
-npm run dev
-```
+- `node seed/seedJobs.js`
+- `node seed/seedApplications.js`
 
-## Production Deployment
+## Local development
 
-1. Set `NODE_ENV=production` in environment
-2. Use a strong `JWT_SECRET`
-3. Update `CLIENT_URL` to production frontend URL
-4. Use Amazon RDS or production PostgreSQL instance
-5. Enable HTTPS for secure cookies
-6. Ensure SSL is configured for PostgreSQL connection
+1. Install Node.js 18 or newer.
+2. From `server/`, install dependencies: `npm install`.
+3. Configure `server/.env` with DB credentials and secrets.
+4. Ensure PostgreSQL is running and accessible via `POSTGRES_URI`.
+5. Initialize schema: `npm run setup-db`.
+6. Start the server: `npm run dev` (default port `3000`).
+
+## Database
+
+- Uses PostgreSQL locally and Amazon Aurora (PostgreSQL compatible) in production.
+- Connection string is provided via `POSTGRES_URI`.
+- Run `scripts/setupDatabase.js` to create required tables.
+- Use the seed scripts to populate sample jobs and applications.
+
+## Security
+
+- CORS restricted to `CLIENT_URL`.
+- Helmet for secure headers, rate limiting enabled.
+- JWT for authentication; keep `JWT_SECRET` confidential.
+
+## Deployment notes
+
+- Run on EC2 instances behind an Application Load Balancer.
+- Configure environment variables via instance profile/SSM/Secrets Manager.
+- Connect to Aurora cluster endpoint.
+- Send application logs to CloudWatch Logs (via CloudWatch Agent or Winston transport).
+
+For full AWS 3‑tier architecture and CloudWatch setup, see [DEPLOYMENT_AWS.md](../DEPLOYMENT_AWS.md).
 
 ## Troubleshooting
 
-### Cannot connect to PostgreSQL
-- Ensure PostgreSQL is running
-- Check `POSTGRES_URI` in `.env`
-- Verify database credentials and permissions
-- For Amazon RDS, ensure security groups allow connections
-
-### Database tables don't exist
-- Run the setup script: `node scripts/setupDatabase.js`
-- Check PostgreSQL logs for errors
-
-### CORS errors
-- Verify `CLIENT_URL` matches your frontend URL
-- Check if credentials are enabled
-
-### Authentication issues
-- Ensure cookies are enabled
-- Check `JWT_SECRET` is set
-- Verify token expiration settings
-
-## License
-
-ISC
-
-## Author
-
-KL Vitesh Reddy
+- DB connection errors: verify `POSTGRES_URI`, security groups, and VPC routing.
+- 401/403 responses: validate JWT and CORS configuration.
+- High latency: check ALB target health, EC2 metrics, and DB performance in CloudWatch.

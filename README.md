@@ -1,59 +1,163 @@
 # Career Portal
 
-A unified career portal application with role-based authentication for managing job postings and applications.
+A full-stack web application for managing campus placements and job applications, built with modern web technologies and deployed on AWS using a three-tier architecture.
+
+## Project Overview
+
+Career Portal is a comprehensive platform that streamlines the campus recruitment process. It enables students to browse job opportunities, submit applications, and track their application status, while administrators can manage job postings, review applications, and oversee the entire recruitment workflow.
+
+**Project Type:** Full-Stack Web Application with Cloud Infrastructure
+
+**Architecture:** Three-Tier Architecture on AWS
+
+---
 
 ## Project Structure
 
 ```
-career-portal/
-├── client/          # React + TypeScript frontend
+Career_Portal/
+├── client/                 # React + TypeScript frontend
 │   ├── src/
 │   ├── public/
 │   ├── package.json
 │   └── README.md
 │
-└── server/          # Node.js + Express backend  
+└── server/                 # Node.js + Express backend  
     ├── config/
     ├── controllers/
     ├── middleware/
     ├── models/
     ├── routes/
     ├── services/
+    ├── scripts/
     ├── package.json
     └── README.md
 ```
 
+---
+
+## AWS Three-Tier Architecture
+
+This application is deployed on AWS using a scalable, highly available three-tier architecture.
+
+### Tier 1: Frontend (Presentation Layer)
+**Service:** Amazon S3 with Static Website Hosting
+- **CDN:** Amazon CloudFront for global content delivery
+- **SSL/TLS:** AWS Certificate Manager (ACM)
+- **DNS:** Amazon Route 53 for domain management
+- **Monitoring:** CloudWatch metrics for S3 requests and errors
+
+### Tier 2: Backend (Application Layer)
+**Service:** Amazon EC2 instances in Auto Scaling Group
+- **Load Balancer:** Application Load Balancer (ALB)
+- **Network:** Private subnets across multiple Availability Zones
+- **Security:** Security Groups with least-privilege access
+- **Scaling:** Auto Scaling based on CPU/memory thresholds
+- **Monitoring:** CloudWatch Agent for system and application logs
+
+### Tier 3: Database (Data Layer)
+**Service:** Amazon Aurora (PostgreSQL-compatible) via Amazon RDS
+- **High Availability:** Multi-AZ deployment
+- **Network:** Private subnets with no public access
+- **Backup:** Automated backups and point-in-time recovery
+- **Performance:** Read replicas for scaling read operations
+- **Monitoring:** CloudWatch metrics for connections and performance
+
+### Monitoring & Observability
+**Service:** Amazon CloudWatch (integrated across all tiers)
+- **Metrics:** EC2 CPU/Memory, RDS connections, S3 requests
+- **Logs:** Application logs, system logs, database logs
+- **Alarms:** SNS notifications for critical thresholds
+- **Dashboards:** Custom CloudWatch dashboards for unified view
+
+### Networking Infrastructure
+- **VPC:** Custom VPC spanning 2 Availability Zones
+- **Subnets:** Public subnets (ALB, NAT Gateway), Private subnets (EC2, Aurora)
+- **Internet Access:** NAT Gateway for private subnet internet access
+- **Security:** Network ACLs and Security Groups for defense in depth
+
+---
+
 ## Features
 
-### For Admins
-- 🔐 Secure authentication with JWT
-- ➕ Create and manage job postings
-- ✏️ Edit job details and requirements
-- 🔄 Toggle job status (active/inactive)
-- 👥 View application counts
-- 🗑️ Delete jobs with confirmation
+### For Students
+- Browse active job opportunities
+- View detailed job descriptions and requirements
+- Submit applications with profile information
+- Track application status
+- Duplicate application prevention
 
-### For Job Seekers
-- 🔍 Browse all open positions
-- 🔎 Search jobs by title, location, type
-- 📄 View detailed job information
-- 📝 Apply with application form
-- ✅ Track applied jobs
+### For Administrators
+- Secure authentication with JWT
+- Create and manage job postings
+- Review and process applications
+- Update application status (Pending, Shortlisted, Selected, Rejected)
+- View analytics (active jobs count, applicants count)
+- Toggle job status (Active/Inactive)
+- Delete jobs with cascading application removal
+
+---
+
+## Technology Stack
+
+### Frontend
+- **Framework:** React 18 with TypeScript
+- **Build Tool:** Vite
+- **Styling:** Tailwind CSS v4
+- **Routing:** React Router v6
+- **HTTP Client:** Axios
+- **State Management:** Context API
+- **Notifications:** Sonner
+- **Icons:** Lucide React
+
+### Backend
+- **Runtime:** Node.js
+- **Framework:** Express.js
+- **Language:** JavaScript
+- **Authentication:** JWT with HTTP-only cookies
+- **Security:** Helmet, XSS protection, Rate limiting
+- **Password Hashing:** bcrypt
+
+### Database
+- **Database:** PostgreSQL 12+
+- **Driver:** node-postgres (pg)
+- **Schema:** UUID-based primary keys
+- **Cloud:** Amazon Aurora (PostgreSQL-compatible)
+
+---
 
 ## Quick Start
 
 ### Prerequisites
-- Node.js (v18 or higher)
-- MongoDB (local or cloud)
+- Node.js 16+ and npm/yarn
+- PostgreSQL 12+
+- AWS Account (for deployment)
+- AWS CLI configured
 
-### Setup
+### Local Development Setup
 
 #### 1. Server Setup
 ```bash
 cd server
 npm install
-cp .env.example .env
-# Edit .env with your MongoDB URI and JWT secret
+```
+
+Create `.env` file:
+```env
+PORT=3000
+DATABASE_URL=postgresql://username:password@localhost:5432/career_portal
+JWT_SECRET=your-secret-key
+CLIENT_URL=http://localhost:5173
+NODE_ENV=development
+```
+
+Initialize database:
+```bash
+node scripts/setupDatabase.js
+```
+
+Start server:
+```bash
 npm run dev
 ```
 
@@ -63,12 +167,21 @@ Server runs at `http://localhost:3000`
 ```bash
 cd client
 npm install
+```
+
+Create `.env` file:
+```env
+VITE_API_URL=http://localhost:3000/api
+```
+
+Start development server:
+```bash
 npm run dev
 ```
 
-Client runs at `http://localhost:5175`
+Client runs at `http://localhost:5173`
 
-### Create Admin Account
+#### 3. Create Admin Account
 
 After server is running, create an admin:
 
@@ -83,136 +196,154 @@ Content-Type: application/json
 }
 ```
 
+---
+
+## Architecture and Deployment
+
+This project is deployed on AWS using a three-tier architecture:
+
+- Frontend: Amazon S3 (static hosting) via CloudFront
+- Backend: Amazon EC2 behind an Application Load Balancer
+- Database: Amazon Aurora (PostgreSQL compatible) on Amazon RDS
+- Monitoring: Amazon CloudWatch across all tiers
+
+For the complete step-by-step deployment and monitoring guide, see [DEPLOYMENT_AWS.md](./DEPLOYMENT_AWS.md).
+
+---
+
 ## Tech Stack
 
-### Frontend
-- React 18 with TypeScript
-- Vite for build tooling
-- Tailwind CSS v3 for styling
-- React Router for navigation
-- Axios for API calls
-- React Hot Toast for notifications
-- Lucide React for icons
+## API Documentation
 
-### Backend
-- Node.js with Express
-- MongoDB with Mongoose
-- JWT authentication
-- Bcrypt for password hashing
-- Helmet for security headers
-- Rate limiting & XSS protection
+Detailed API documentation is available in the server directory:
+- [API Documentation](./server/API_DOCUMENTATION.md)
 
-## Documentation
-
-- **Client Documentation**: `client/README.md`
-- **Server Documentation**: `server/README.md`
-- **Architecture Guide**: `client/ARCHITECTURE.md`
-- **Setup Guide**: `client/SETUP.md`
-- **Tailwind Migration**: `client/TAILWIND_V4_MIGRATION.md`
-
-## API Endpoints
-
-### Public Routes
-- `GET /api/jobs` - Get active jobs
-- `GET /api/jobs/:id` - Get job details
-- `POST /api/applications` - Submit application
-
-### Admin Routes (Protected)
-- `POST /api/admin/login` - Admin login
-- `GET /api/admin/me` - Get profile
-- `GET /api/admin/jobs` - Get all jobs
-- `POST /api/admin/jobs` - Create job
-- `PATCH /api/admin/jobs/:id` - Update job
-- `DELETE /api/admin/jobs/:id` - Delete job
-- `GET /api/admin/applications/:jobId` - Get applications
-- `PATCH /api/admin/applications/:id/status` - Update status
-
-See `server/README.md` for complete API documentation.
-
-## Development
-
-### Frontend Development
-```bash
-cd client
-npm run dev      # Start dev server
-npm run build    # Build for production
-npm run preview  # Preview production build
-```
-
-### Backend Development
-```bash
-cd server
-npm run dev      # Start with nodemon (auto-reload)
-npm start        # Start production server
-```
+---
 
 ## Environment Variables
 
 ### Server (.env)
 ```env
 PORT=3000
-MONGODB_URI=mongodb://localhost:27017/career-portal
+DATABASE_URL=postgresql://username:password@host:5432/career_portal
 JWT_SECRET=your-secret-key
-CLIENT_URL=http://localhost:5175
+CLIENT_URL=http://localhost:5173
 NODE_ENV=development
+```
+
+**Production (AWS):**
+```env
+PORT=3000
+DATABASE_URL=postgresql://admin:password@aurora-endpoint.rds.amazonaws.com:5432/career_portal
+JWT_SECRET=your-production-secret
+CLIENT_URL=https://career-portal.example.com
+NODE_ENV=production
 ```
 
 ### Client (.env)
 ```env
-VITE_API_BASE_URL=http://localhost:3000
+VITE_API_URL=http://localhost:3000/api
 ```
 
-## Deployment
+**Production:**
+```env
+VITE_API_URL=https://api.career-portal.example.com/api
+```
 
-### Frontend
-- Build: `npm run build`
-- Deploy `dist/` folder to Vercel, Netlify, or any static host
-- Update `VITE_API_BASE_URL` to production API URL
+---
 
-### Backend
-- Set environment variables
-- Use PM2 or similar for process management
-- Deploy to Heroku, Railway, Render, or VPS
-- Ensure MongoDB is accessible
+## Security Features
 
-## Security
+- JWT authentication with HTTP-only cookies
+- Password hashing with bcrypt (10 rounds)
+- XSS protection and input sanitization
+- CORS configuration for frontend origin only
+- Rate limiting (100 requests per 15 minutes)
+- Security headers via Helmet
+- SQL injection prevention with parameterized queries
+- AWS Security Groups for network isolation
+- Private subnets for backend and database
+- Secrets management via AWS Secrets Manager
+- HTTPS enforcement via CloudFront and ALB
 
-- JWT tokens in HTTP-only cookies
-- Password hashing with bcrypt
-- XSS protection with sanitization
-- Rate limiting (100 req/15min)
-- Helmet security headers
-- CORS configured for frontend origin
+---
+
+## Development
+
+### Frontend Development
+```bash
+cd client
+npm run dev       # Start dev server
+npm run build     # Build for production
+npm run preview   # Preview production build
+npm run lint      # Run ESLint
+```
+
+### Backend Development
+```bash
+cd server
+npm run dev       # Start with nodemon (auto-reload)
+npm start         # Start production server
+```
+
+---
+
+## Documentation
+
+- **Client Documentation:** `client/README.md`
+- **Server Documentation:** `server/README.md`
+- **API Documentation:** `server/API_DOCUMENTATION.md`
+
+---
 
 ## Troubleshooting
 
 ### Port already in use
 ```bash
-# Find and kill process on port 3000
+# Windows
 netstat -ano | findstr :3000
 taskkill /PID <PID> /F
+
+# Linux/Mac
+lsof -i :3000
+kill -9 <PID>
 ```
 
-### Cannot connect to MongoDB
-- Ensure MongoDB is running
-- Check connection string in `.env`
+### Cannot connect to database
+- Ensure PostgreSQL is running
+- Check DATABASE_URL in `.env`
 - Verify network/firewall settings
+- For AWS: Check Security Group rules
 
 ### CORS errors
-- Verify `CLIENT_URL` in server `.env`
-- Ensure credentials are enabled
-- Check frontend API base URL
+- Verify CLIENT_URL in server `.env`
+- Ensure credentials are enabled in Axios
+- Check VITE_API_URL in client `.env`
+
+### AWS Deployment Issues
+- Check CloudWatch Logs for errors
+- Verify Security Group configurations
+- Ensure IAM roles have correct permissions
+- Check ALB health checks
+- Verify environment variables on EC2
+
+---
 
 ## License
 
 ISC
 
-## Author
+---
 
-KL Vitesh Reddy
+## Contact
+
+For questions or support, please contact the development team.
 
 ---
 
-For detailed setup instructions, see:
-- Client setup: `client/SETUP.md`
-- Server setup: `server/README.md`
+## Acknowledgments
+
+- Built with modern web technologies
+- Deployed on AWS cloud infrastructure
+- Designed for scalability and high availability
+- Monitored with Amazon CloudWatch for full observability
