@@ -1,4 +1,4 @@
-import Job from '../models/Job.pg.js';
+import Job from '../models/Job.js';
 
 // Re-using the same 20 mock jobs, which are compatible
 // with the Job.create() method's expected structure.
@@ -369,7 +369,7 @@ const mockJobs = [
     companyLinkedIn: "https://www.linkedin.com/company/urbancompany",
     title: "SDE-1",
     description: "Full stack role. Work on high-traffic consumer app and partner ecosystem apps.",
-    skills: ["Node.js", "React", "MongoDB", "System Design"],
+    skills: ["Node.js", "React", "PostgreSQL", "System Design"],
     location: "Gurgaon",
     workMode: "Onsite",
     type: "FTE",

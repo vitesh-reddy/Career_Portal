@@ -8,14 +8,14 @@ Backend API for the Career Portal application. Provides REST APIs for job manage
 - ✅ **Job Management** - CRUD operations for job postings
 - ✅ **Application Handling** - Submit and manage job applications
 - ✅ **Security** - Helmet, XSS protection, rate limiting
-- ✅ **MongoDB** - Persistent data storage
+- ✅ **PostgreSQL** - Persistent data storage with relational database
 - ✅ **RESTful API** - Clean and documented endpoints
 
 ## Tech Stack
 
 - **Runtime**: Node.js
 - **Framework**: Express.js
-- **Database**: MongoDB with Mongoose
+- **Database**: PostgreSQL with pg driver
 - **Authentication**: JWT with HTTP-only cookies
 - **Security**: Helmet, XSS sanitization, Rate limiting
 - **Validation**: Zod
@@ -25,7 +25,7 @@ Backend API for the Career Portal application. Provides REST APIs for job manage
 ### Prerequisites
 
 - Node.js (v18 or higher)
-- MongoDB (local or cloud instance)
+- PostgreSQL (v12 or higher)
 
 ### Installation
 
@@ -37,7 +37,10 @@ npm install
 cp .env.example .env
 
 # Edit .env with your configuration
-# Update MONGODB_URI, JWT_SECRET, CLIENT_URL
+# Update POSTGRES_URI, JWT_SECRET, CLIENT_URL
+
+# Setup database tables
+node scripts/setupDatabase.js
 ```
 
 ### Environment Variables
@@ -47,7 +50,7 @@ Create a `.env` file with the following:
 ```env
 PORT=3000
 NODE_ENV=development
-MONGODB_URI=mongodb://localhost:27017/career-portal
+POSTGRES_URI=postgresql://username:password@localhost:5432/career_portal
 JWT_SECRET=your-super-secret-jwt-key
 CLIENT_URL=http://localhost:5175
 ```
@@ -106,15 +109,16 @@ Server will run at `http://localhost:3000`
 ```
 server/
 ├── config/
-│   └── db.js                 # MongoDB connection
+│   ├── postgres.js           # PostgreSQL connection
+│   └── schema.sql            # Database schema
 ├── controllers/
 │   └── adminController.js    # Admin auth controllers
 ├── middleware/
 │   └── authMiddleware.js     # Auth & validation middleware
 ├── models/
-│   ├── Admin.js              # Admin model
-│   ├── Job.js                # Job model
-│   └── Application.js        # Application model
+│   ├── Admin.js              # Admin model (PostgreSQL)
+│   ├── Job.js                # Job model (PostgreSQL)
+│   └── Application.js        # Application model (PostgreSQL)
 ├── routes/
 │   ├── adminRoutes.js        # Admin & protected routes
 │   ├── jobRoutes.js          # Public job routes
@@ -122,6 +126,11 @@ server/
 ├── services/
 │   ├── jobServices.js        # Job business logic
 │   └── applicationServices.js # Application business logic
+├── scripts/
+│   └── setupDatabase.js      # Database setup script
+├── seed/
+│   ├── seedJobs.js           # Job seeding
+│   └── seedApplications.js   # Application seeding
 ├── .env.example              # Environment template
 ├── .gitignore
 ├── package.json
@@ -170,15 +179,21 @@ npm run dev
 1. Set `NODE_ENV=production` in environment
 2. Use a strong `JWT_SECRET`
 3. Update `CLIENT_URL` to production frontend URL
-4. Use MongoDB Atlas or production database
+4. Use Amazon RDS or production PostgreSQL instance
 5. Enable HTTPS for secure cookies
+6. Ensure SSL is configured for PostgreSQL connection
 
 ## Troubleshooting
 
-### Cannot connect to MongoDB
-- Ensure MongoDB is running
-- Check `MONGODB_URI` in `.env`
-- Verify network connectivity
+### Cannot connect to PostgreSQL
+- Ensure PostgreSQL is running
+- Check `POSTGRES_URI` in `.env`
+- Verify database credentials and permissions
+- For Amazon RDS, ensure security groups allow connections
+
+### Database tables don't exist
+- Run the setup script: `node scripts/setupDatabase.js`
+- Check PostgreSQL logs for errors
 
 ### CORS errors
 - Verify `CLIENT_URL` matches your frontend URL

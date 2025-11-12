@@ -1,22 +1,44 @@
-import mongoose from "mongoose";
-import bcrypt from "bcryptjs";
+import pool from '../config/postgres.js';
+import bcrypt from 'bcryptjs';
 
-const adminSchema = new mongoose.Schema({
-  name: { type: String, required: true },
-  email: { type: String, required: true, unique: true },
-  password: { type: String, required: true },
-}, {
-  timestamps: true
-});
+class Admin {
+  static async create({ name, email, password }) {
+    const hashedPassword = await bcrypt.hash(password, 12);
+    const result = await pool.query(
+      'INSERT INTO admins (name, email, password) VALUES ($1, $2, $3) RETURNING id, name, email, created_at, updated_at',
+      [name, email, hashedPassword]
+    );
+    return result.rows[0];
+  }
 
-adminSchema.pre("save", async function (next) {
-  if (!this.isModified("password")) return next();
-  this.password = await bcrypt.hash(this.password, 12);
-  next();
-});
+  static async findByEmail(email) {
+    const result = await pool.query(
+      'SELECT * FROM admins WHERE email = $1',
+      [email]
+    );
+    return result.rows[0];
+  }
 
-adminSchema.methods.matchPassword = function (enteredPassword) {
-  return bcrypt.compare(enteredPassword, this.password);
-};
+  static async findById(id) {
+    const result = await pool.query(
+      'SELECT id, name, email, created_at, updated_at FROM admins WHERE id = $1',
+      [id]
+    );
+    return result.rows[0];
+  }
 
-export default mongoose.model("Admin", adminSchema);
+  static async matchPassword(enteredPassword, hashedPassword) {
+    return bcrypt.compare(enteredPassword, hashedPassword);
+  }
+
+  static async updatePassword(id, newPassword) {
+    const hashedPassword = await bcrypt.hash(newPassword, 12);
+    const result = await pool.query(
+      'UPDATE admins SET password = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2 RETURNING id, name, email',
+      [hashedPassword, id]
+    );
+    return result.rows[0];
+  }
+}
+
+export default Admin;

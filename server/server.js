@@ -36,153 +36,30 @@ const CLIENT_URL = process.env.CLIENT_URL || "http://localhost:5175";
 app.use(express.json({ limit: '1mb' }));
 
 // Security middlewares
-app.use(helmet({
-  contentSecurityPolicy: false,
-  crossOriginEmbedderPolicy: false,
-  crossOriginResourcePolicy: { policy: "cross-origin" },
-}));
+app.use(helmet());
 app.set('trust proxy', 1);
 
-
-const SANITIZATION_WHITELIST = [
-  "/api/admin/blogs/create",
-  "/api/admin/blogs/update",
-  "/api/health",
-];
-
-const isWhitelisted = (req) => {
-  return SANITIZATION_WHITELIST.some((path) => req.originalUrl.startsWith(path));
-};
-
-const deepSanitize = (obj) => {
-  if (typeof obj !== "object" || obj === null) return;
-
-  for (const key in obj) {
-    if (!Object.prototype.hasOwnProperty.call(obj, key)) continue;
-
-    const value = obj[key];
-
-    if (typeof value === "string") {
-      const sanitized = xss(value, {
-        whiteList: {},
-        stripIgnoreTag: true,
-        stripIgnoreTagBody: ["script", "iframe", "object"],
-      }).trim();
-
-      if (sanitized !== value) {
-        console.log(
-          chalk.yellow(`[SANITIZE] Modified suspicious value in key "${key}"`)
-        );
-      }
-
-      obj[key] = sanitized;
+// XSS Sanitizer
+app.use((req, res, next) => {
+  const sanitize = obj => {
+    if (typeof obj !== 'object' || obj === null) return;
+    for (const key in obj) {
+      if (typeof obj[key] === 'string') obj[key] = xss(obj[key]);
+      else if (typeof obj[key] === 'object') sanitize(obj[key]);
     }
-
-    else if (typeof value === "object") {
-      deepSanitize(value);
-    }
-  }
-};
-
-const logSanitizationEvent = (type, req, duration) => {
-  console.log(
-    chalk.cyanBright(
-      `[${new Date().toLocaleTimeString()}] Sanitized ${type.toUpperCase()} for ${
-        req.method
-      } ${req.originalUrl} | Took: ${duration}ms`
-    )
-  );
-};
-
-
-const sanitizeBody = (req, res, next) => {
-  const start = Date.now();
-
-  if (isWhitelisted(req)) {
-    console.log(chalk.gray(`[SKIP] Body sanitization skipped for ${req.originalUrl}`));
-    return next();
-  }
-
-  if (req.body && Object.keys(req.body).length > 0) {
-    deepSanitize(req.body);
-    const duration = Date.now() - start;
-    logSanitizationEvent("body", req, duration);
-  } else {
-    console.log(chalk.gray(`[INFO] Empty body — nothing to sanitize.`));
-  }
-
+  };
+  sanitize(req.body);
+  sanitize(req.query);
+  sanitize(req.params);
   next();
-};
-
-const sanitizeQuery = (req, res, next) => {
-  const start = Date.now();
-
-  if (isWhitelisted(req)) {
-    console.log(chalk.gray(`[SKIP] Query sanitization skipped for ${req.originalUrl}`));
-    return next();
-  }
-
-  if (req.query && Object.keys(req.query).length > 0) {
-    deepSanitize(req.query);
-    const duration = Date.now() - start;
-    logSanitizationEvent("query", req, duration);
-  } else {
-    console.log(chalk.gray(`[INFO] No query parameters — nothing to sanitize.`));
-  }
-
-  next();
-};
-
-const sanitizeParams = (req, res, next) => {
-  const start = Date.now();
-
-  if (isWhitelisted(req)) {
-    console.log(chalk.gray(`[SKIP] Params sanitization skipped for ${req.originalUrl}`));
-    return next();
-  }
-
-  if (req.params && Object.keys(req.params).length > 0) {
-    deepSanitize(req.params);
-    const duration = Date.now() - start;
-    logSanitizationEvent("params", req, duration);
-  } else {
-    console.log(chalk.gray(`[INFO] No route params — nothing to sanitize.`));
-  }
-
-  next();
-};
-
-export const registerSanitizers = (app) => {
-  console.log(chalk.green.bold(`\nInput Sanitization Layer Initialized\n`));
-  app.use(sanitizeBody);
-  app.use(sanitizeQuery);
-  app.use(sanitizeParams);
-  console.log(chalk.greenBright(` Sanitization middlewares successfully registered.\n`));
-};
-
-
-const limiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 100,
-  message: {
-    status: "error",
-    message: "Too many requests from this IP. Please try again later.",
-  },
-  standardHeaders: true,
-  legacyHeaders: false,
-  handler: (req, res) => {
-    const requestId = crypto.randomBytes(4).toString("hex");
-    console.warn(`[RATE_LIMIT] IP: ${req.ip}, ID: ${requestId}`);
-    return res.status(429).json({
-      status: "error",
-      code: 429,
-      requestId,
-      message: "Too many requests. Please slow down.",
-    });
-  },
 });
 
-app.use(limiter);
+// Rate limiting
+app.use(rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100,
+  message: "Too many requests, please try again later.",
+}));
 
 // Cookie parser
 app.use(cookieParser());

@@ -1,5 +1,5 @@
-import Job from '../models/Job.pg.js';
-import Application from '../models/Application.pg.js';
+import Job from '../models/Job.js';
+import Application from '../models/Application.js';
 
 export const getApplicationsByJobId = async (jobId, skip = 0, limit = 10) => {
   try {

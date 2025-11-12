@@ -1,4 +1,4 @@
-import Admin from "../models/Admin.pg.js";
+import Admin from "../models/Admin.js";
 import jwt from "jsonwebtoken";
 import dotenv from "dotenv";
 dotenv.config();

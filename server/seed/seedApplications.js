@@ -1,5 +1,5 @@
-import Application from '../models/Application.pg.js';
-import Job from '../models/Job.pg.js';
+import Application from '../models/Application.js';
+import Job from '../models/Job.js';
 
 // --- Helper Data for Mock Applications ---
 
