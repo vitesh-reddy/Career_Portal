@@ -4,7 +4,7 @@ import { Button } from '@components/ui/button';
 import { Card, CardContent } from '@components/ui/card';
 import { useJob } from '@contexts/JobContext';
 import { useAuth } from '@contexts/AuthContext';
-import UserPortalHeader from '../Dashboard/components/UserPortalHeader';
+import UserPortalHeader from '../dashboard/components/UserPortalHeader';
 
 interface Job {
   _id: string;

@@ -12,7 +12,7 @@ import AdminDashboard from '@pages/admin/dashboard/Dashboard';
 import CreateEditJobPage from '@pages/admin/CreateEditJob/CreateEditJobPage';
 import ViewApplicantsPage from '@pages/admin/ViewApplicants/ViewApplicantsPage';
 
-import UserDashboard from '@pages/user/Dashboard/UserDashboard';
+import UserDashboard from '@pages/user/dashboard/UserDashboard';
 import ApplyJobPage from '@pages/user/ApplyJob/ApplyJobPage';
 import JobDetails from '@pages/user/JobDetails/JobDetails';
 

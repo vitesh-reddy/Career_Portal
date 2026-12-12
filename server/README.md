@@ -28,7 +28,7 @@ server/
   API_DOCUMENTATION.md
 ```
 
-See [API_DOCUMENTATION.md](./API_DOCUMENTATION.mdAPI_DOCUMENTATION.md) for route details and payloads.
+See [API_DOCUMENTATION.md](./API_DOCUMENTATION.md) for route details and payloads.
 
 ## Environment variables
 
